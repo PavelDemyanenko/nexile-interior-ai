@@ -108,6 +108,10 @@ Android-клиент собирается из того же репозитор�
 
 ---
 
+<a id="en"></a>
+
+**[🇷 Русский](#ru)** · **🇬 English**
+
 # Interior AI — an AI interior designer built on a ReAct agent
 
 **Interior AI** turns a photo of a room into a finished design: it restyles and repositions furniture in a chosen style, picks **real products** from a catalog and returns them as a priced, linked list. The core is a ReAct agent on LangGraph4j with a deterministic planning layer and two independent result checks.
