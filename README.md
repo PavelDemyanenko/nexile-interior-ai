@@ -133,6 +133,67 @@ docker compose up -d
 curl http://localhost:8080/actuator/health   # -> {"status":"UP"}
 ```
 
-## Repository layout, mobile app, configuration, docs
+With a real LLM, set the provider and a key:
 
-See the tables and links above (the Russian section mirrors them). Code is licensed under **AGPL-3.0**.
+```bash
+LLM_PROVIDER=openrouter OPENROUTER_API_KEY=sk-or-... docker compose up -d
+```
+
+All configuration is via environment variables (see `.env.example` and `docs/SELF_HOSTING.md`).
+
+## How it works
+
+```
+Room photo -> RoomAnalyzer (N votes) -> Consensus (majority)
+            -> SlotPlanner (roles + zones) + ProductMatching (pgvector/HNSW)
+            -> HybridPromptContext -> ReActNode (tools) -> ImageGeneration
+            -> RoomLayoutVerifier (PASS/FAIL) + ProductVisibilityChecker (visibleInImage)
+            -> image + product selection + metadata
+```
+
+Details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/AI_PIPELINE.md`](docs/AI_PIPELINE.md).
+
+## Repository layout
+
+| Directory | Purpose |
+|---|---|
+| `backend/` | Spring Boot 4 / Java 25 API + worker (modules `shared`, `domain`, `infrastructure`, `application`, `billing`, `api`) |
+| `mobile/` | Kotlin Multiplatform + Compose Multiplatform (Android, desktop; iOS scaffolding) |
+| `deploy/` | Ansible roles and deployment scripts (sanitized) |
+| `docs/` | Architecture, AI pipeline, self-hosting, data model, security |
+| `catalog/` | Synthetic demo data (presets, products) and a seeding script |
+| `scripts/` | Helper scripts (seeding, placeholders, dev run) |
+
+## Mobile app
+
+The Android client builds from the same repository (`mobile/`). Signed APKs are published in [Releases](https://github.com/PavelDemyanenko/nexile-interior-ai/releases); build from source with `./gradlew :androidApp:assembleRelease`. Purchases and push are disabled in the open build (provider-agnostic interfaces with mock implementations).
+
+## Configuration
+
+Everything is configured through environment variables (see `.env.example`). The key ones:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `LLM_PROVIDER` | `mock` | `mock` / `openrouter` / `google-genai` |
+| `OPENROUTER_API_KEY` | — | OpenRouter key (for `openrouter`) |
+| `OPENROUTER_REASONING_MODEL` | `google/gemini-3.5-flash` | reasoning model for the ReAct agent |
+| `STORAGE_PROVIDER` / `STORAGE_ENDPOINT` | `s3` / MinIO | any S3-compatible storage |
+| `QUEUE_PROVIDER` | `mock` | `mock` / `yandex-mq` |
+| `BILLING_ENABLED` / `PUSH_ENABLED` | `false` | payments / push (mock by default) |
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [AI pipeline](docs/AI_PIPELINE.md)
+- [Self-hosting](docs/SELF_HOSTING.md)
+- [Data model](docs/DATA_MODEL.md)
+- [Security](docs/SECURITY.md)
+- [Mobile app](docs/MOBILE.md)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Bugs and ideas go to [Issues](https://github.com/PavelDemyanenko/nexile-interior-ai/issues).
+
+## License
+
+The code is distributed under the **GNU Affero General Public License v3.0** — see [LICENSE](LICENSE).
