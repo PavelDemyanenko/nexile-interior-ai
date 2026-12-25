@@ -1,3 +1,7 @@
+**[🇷 Русский](#ru)** · **[🇬🇧 English](#en)**
+
+<a id="ru"></a>
+
 # Interior AI — генератор дизайна интерьера на основе ReAct-агента
 
 [![CI](https://github.com/PavelDemyanenko/nexile-interior-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/PavelDemyanenko/nexile-interior-ai/actions/workflows/ci.yml)
