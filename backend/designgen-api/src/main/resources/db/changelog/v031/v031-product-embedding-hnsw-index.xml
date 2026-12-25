@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        HNSW index for designgen.product_embedding (see v030-product-embedding-table.xml).
+        Requires pgvector >= 0.5.0 (HNSW support) - confirmed via Yandex Cloud's own docs that
+        Managed PostgreSQL bundles pgvector 0.8.0 on PG16/17 (has HNSW) vs 0.3.2 on PG15
+        (IVFFlat only) - this is why the local dev Postgres image was switched to a PG17-based
+        pgvector image alongside this migration.
+
+        Independent preConditions check (not relying on v030 having applied in the same run) -
+        same per-file defensiveness convention as the rest of this changelog. Default
+        m/ef_construction left at pgvector's own defaults - not worth tuning at the catalog's
+        current size (hundreds of products).
+    -->
+    <changeSet id="v031-product-embedding-hnsw-index" author="designgen">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="t">
+                SELECT EXISTS (
+                    SELECT 1 FROM pg_extension WHERE extname IN ('vector', 'pgvector')
+                );
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            CREATE INDEX IF NOT EXISTS product_embedding_hnsw_idx
+                ON designgen.product_embedding USING hnsw (embedding vector_cosine_ops);
+        </sql>
+        <rollback>
+            DROP INDEX IF EXISTS designgen.product_embedding_hnsw_idx;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

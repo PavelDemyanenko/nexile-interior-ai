@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <include file="v001/v001-schema.xml" relativeToChangelogFile="true"/>
+    <include file="v001/v001-lg4j.xml" relativeToChangelogFile="true"/>
+    <include file="v001/v001-chat-memory.xml" relativeToChangelogFile="true"/>
+    <include file="v001/v001-presets.xml" relativeToChangelogFile="true"/>
+
+    <include file="v002/v002-pgvector.xml" relativeToChangelogFile="true"/>
+    <include file="v002/v002-design-generation.xml" relativeToChangelogFile="true"/>
+
+    <include file="v003/v003-billing.xml" relativeToChangelogFile="true"/>
+
+    <include file="v004/v004-refresh-token.xml" relativeToChangelogFile="true"/>
+
+    <include file="v005/v005-identity-hub.xml" relativeToChangelogFile="true"/>
+
+    <include file="v006/v006-conformance-fixes.xml" relativeToChangelogFile="true"/>
+
+    <include file="v007/v007-task-image-paths.xml" relativeToChangelogFile="true"/>
+
+    <include file="v008/v008-app-notification.xml" relativeToChangelogFile="true"/>
+
+    <include file="v009/v009-user-id-varchar-64.xml" relativeToChangelogFile="true"/>
+
+    <include file="v010/v010-lg4j-table-names-lowercase.xml" relativeToChangelogFile="true"/>
+
+    <include file="v011/v011-preset-category-group.xml" relativeToChangelogFile="true"/>
+
+    <include file="data/data-test.xml" relativeToChangelogFile="true"/>
+
+    <include file="v012/v012-insert-all-presets.xml" relativeToChangelogFile="true"/>
+
+    <include file="v013/v013-preset-details.xml" relativeToChangelogFile="true"/>
+
+    <include file="v014/v014-color-palettes.xml" relativeToChangelogFile="true"/>
+
+    <include file="v015/v015-task-generation-artifacts.xml" relativeToChangelogFile="true"/>
+
+    <include file="v016/v016-generation-category-group.xml" relativeToChangelogFile="true"/>
+
+    <include file="v017/v017-fix-classic-french-style.xml" relativeToChangelogFile="true"/>
+
+    <include file="v018/v018-revert-classic-french-style.xml" relativeToChangelogFile="true"/>
+
+    <include file="v019/v019-design-task-products.xml" relativeToChangelogFile="true"/>
+
+    <include file="v020/v020-dev-test-admin-role.xml" relativeToChangelogFile="true"/>
+
+    <include file="v021/v021-preset-priority-from-product-count.xml" relativeToChangelogFile="true"/>
+
+    <include file="v022/v022-manual-free-generation.xml" relativeToChangelogFile="true"/>
+
+    <include file="v023/v023-email-notifications-preference.xml" relativeToChangelogFile="true"/>
+
+    <include file="v024/v024-marketing-emails-preference.xml" relativeToChangelogFile="true"/>
+
+    <include file="v025/v025-push-notifications.xml" relativeToChangelogFile="true"/>
+
+    <include file="v026/v026-rustore-purchases.xml" relativeToChangelogFile="true"/>
+
+    <include file="v027/v027-fix-preset-category-group-typos.xml" relativeToChangelogFile="true"/>
+
+    <include file="v028/v028-fix-provence-philosophy.xml" relativeToChangelogFile="true"/>
+
+    <include file="v029/v029-design-task-credits-spent.xml" relativeToChangelogFile="true"/>
+
+    <include file="v030/v030-product-embedding-table.xml" relativeToChangelogFile="true"/>
+
+    <include file="v031/v031-product-embedding-hnsw-index.xml" relativeToChangelogFile="true"/>
+
+    <include file="v032/v032-start-plan-becomes-free.xml" relativeToChangelogFile="true"/>
+
+    <include file="v033/v033-account-deletion.xml" relativeToChangelogFile="true"/>
+
+    <include file="v034/v034-product-visual-description.xml" relativeToChangelogFile="true"/>
+
+    <include file="v035/v035-provider-neutral-purchases.xml" relativeToChangelogFile="true"/>
+
+</databaseChangeLog>

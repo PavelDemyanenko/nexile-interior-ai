@@ -1,0 +1,40 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pem
+id_rsa*
+id_ed25519*
+secrets/
+secret-store/
+*.passwords.txt
+*-api_key.txt
+api_key.txt
+release.properties
+local.properties
+signing.properties
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+
+# --- Build outputs (also ignored per-module) ---
+target/
+build/
+.gradle/
+.kotlin/
+node_modules/
+.next/
+out/
+*.log
+
+# --- Local deploy state (real hosts/IPs/ids live here, never committed) ---
+deploy/yc/.state/
+deploy/ansible/inventory/
+!deploy/ansible/inventory/example/

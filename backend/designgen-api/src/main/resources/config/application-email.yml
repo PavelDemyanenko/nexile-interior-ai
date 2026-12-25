@@ -1,0 +1,22 @@
+# ===== Email Configuration =====
+# provider=postbox (default): real delivery via Yandex Cloud Postbox (SESv2-compatible).
+# provider=smtp: local dev only - plain SMTP to a catch-all inbox like Mailpit
+#   (docker run -d -p 1025:1025 -p 8025:8025 axllent/mailpit; UI at localhost:8025).
+email:
+  enabled: ${EMAIL_ENABLED:false}
+  provider: ${EMAIL_PROVIDER:postbox}
+  postbox:
+    endpoint: ${YC_POSTBOX_ENDPOINT:https://postbox.cloud.yandex.net}
+    region: ${YC_POSTBOX_REGION:ru-central1}
+    access-key: ${YC_POSTBOX_ACCESS_KEY:}
+    secret-key: ${YC_POSTBOX_SECRET_KEY:}
+    from-address: ${YC_POSTBOX_FROM:no-reply@designgen.local}
+    app-base-url: ${APP_BASE_URL:http://localhost:8080}
+  smtp:
+    host: ${EMAIL_SMTP_HOST:localhost}
+    port: ${EMAIL_SMTP_PORT:1025}
+    username: ${EMAIL_SMTP_USERNAME:}
+    password: ${EMAIL_SMTP_PASSWORD:}
+
+app:
+  base-url: ${APP_BASE_URL:http://localhost:8080}

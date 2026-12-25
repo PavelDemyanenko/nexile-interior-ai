@@ -1,0 +1,64 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/design_gen}
+    username: ${SPRING_DATASOURCE_USERNAME:design}
+    password: ${SPRING_DATASOURCE_PASSWORD:design123}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: designgen
+        format_sql: true
+        show_sql: false
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/master.xml
+    default-schema: designgen
+    drop-first: false
+    clear-checksums: false
+    contexts: dev,test
+  cache:
+    type: redis
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: 6379
+      password: redis123
+  ai:
+    model:
+      reasoning: gemini-3.5-flash-lite
+      image: gemini-3.1-flash-image
+
+queue:
+  provider: mock
+  producer:
+    enabled: false
+  consumer:
+    enabled: true
+
+storage:
+  provider: ${STORAGE_PROVIDER:s3}
+  endpoint: ${STORAGE_ENDPOINT:http://localhost:9000}
+  access-key: ${STORAGE_ACCESS_KEY:minioadmin}
+  secret-key: ${STORAGE_SECRET_KEY:minioadmin}
+  bucket: ${STORAGE_BUCKET:designs}
+  region: us-east-1
+
+llm:
+  provider: ${LLM_PROVIDER:google-genai}
+  temperature: 0.7
+
+security:
+  enabled: false
+
+logging:
+  level:
+    com.designgen: DEBUG
+    org.springframework: INFO
+    org.hibernate: WARN
+    liquibase: INFO

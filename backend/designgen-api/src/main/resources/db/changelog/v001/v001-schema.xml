@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Create schema -->
+    <changeSet id="v001-schema" author="designgen">
+        <!-- Managed PostgreSQL (Yandex Cloud) has no local-dev role "design" and forbids the app user to create/alter roles:
+             the role statements are best-effort there. Checksum changed after the fact, hence validCheckSum ANY. -->
+        <validCheckSum>ANY</validCheckSum>
+        <sql splitStatements="false">
+            CREATE SCHEMA IF NOT EXISTS designgen;
+            DO $$
+            BEGIN
+                GRANT ALL PRIVILEGES ON SCHEMA designgen TO design;
+                ALTER ROLE design SET search_path TO designgen, public;
+            EXCEPTION WHEN undefined_object OR insufficient_privilege THEN
+                RAISE NOTICE 'skipping role "design" setup: %', SQLERRM;
+            END $$;
+        </sql>
+        <rollback>
+            DROP SCHEMA IF EXISTS designgen CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- app_user -->
+    <changeSet id="v001-app-user" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.app_user (
+                id BIGSERIAL PRIMARY KEY,
+                user_id VARCHAR(36) NOT NULL UNIQUE,
+                email VARCHAR(100) NOT NULL UNIQUE,
+                username VARCHAR(100) NOT NULL,
+                password_hash VARCHAR(255),
+                first_name VARCHAR(100),
+                last_name VARCHAR(100),
+                phone_number VARCHAR(20),
+                active BOOLEAN DEFAULT TRUE,
+                email_verified BOOLEAN DEFAULT FALSE,
+                last_login_at TIMESTAMP,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.app_user CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- user_roles -->
+    <changeSet id="v001-user-roles" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.user_roles (
+                user_id VARCHAR(36) NOT NULL,
+                role VARCHAR(50) NOT NULL,
+                PRIMARY KEY (user_id, role),
+                CONSTRAINT fk_user_roles_user_id FOREIGN KEY (user_id)
+                    REFERENCES designgen.app_user(user_id) ON DELETE CASCADE
+            );
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.user_roles CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- design_preset -->
+    <changeSet id="v001-design-preset" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.design_preset (
+                id BIGSERIAL PRIMARY KEY,
+                name VARCHAR(100) NOT NULL,
+                slug VARCHAR(100) NOT NULL UNIQUE,
+                description VARCHAR(500),
+                prompt TEXT NOT NULL,
+                negative_prompt TEXT,
+                style VARCHAR(50) NOT NULL,
+                mood VARCHAR(50),
+                room_type VARCHAR(50),
+                usage_count INT DEFAULT 0,
+                active BOOLEAN DEFAULT TRUE,
+                priority INT DEFAULT 0,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.design_preset CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- preset_color_palette -->
+    <changeSet id="v001-preset-color-palette" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.preset_color_palette (
+                preset_id BIGINT NOT NULL,
+                color VARCHAR(50) NOT NULL,
+                CONSTRAINT fk_preset_color_palette_preset_id FOREIGN KEY (preset_id)
+                    REFERENCES designgen.design_preset(id) ON DELETE CASCADE
+            );
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.preset_color_palette CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- preset_remove_keywords -->
+    <changeSet id="v001-preset-remove-keywords" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.preset_remove_keywords (
+                preset_id BIGINT NOT NULL,
+                keyword VARCHAR(100) NOT NULL,
+                CONSTRAINT fk_preset_remove_keywords_preset_id FOREIGN KEY (preset_id)
+                    REFERENCES designgen.design_preset(id) ON DELETE CASCADE
+            );
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.preset_remove_keywords CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- design_task (simplified — ML columns removed) -->
+    <changeSet id="v001-design-task" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.design_task (
+                id BIGSERIAL PRIMARY KEY,
+                task_id VARCHAR(36) NOT NULL UNIQUE,
+                user_id VARCHAR(36),
+                preset_slug VARCHAR(100),
+                custom_prompt TEXT,
+                image_path VARCHAR(500),
+                design_prompt TEXT,
+                negative_prompt TEXT,
+                system_prompt TEXT,
+                description TEXT,
+                style VARCHAR(50),
+                mood VARCHAR(50),
+                room_type VARCHAR(50),
+                error TEXT,
+                status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+                current_step INT NOT NULL DEFAULT 0,
+                total_steps INT NOT NULL DEFAULT 6,
+                processing_time_ms BIGINT,
+                started_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                completed_at TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.design_task CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- task_step_timings -->
+    <changeSet id="v001-task-step-timings" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.task_step_timings (
+                task_id BIGINT NOT NULL,
+                step_name VARCHAR(100) NOT NULL,
+                timestamp_ms BIGINT NOT NULL,
+                CONSTRAINT fk_task_step_timings_task_id FOREIGN KEY (task_id)
+                    REFERENCES designgen.design_task(id) ON DELETE CASCADE
+            );
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.task_step_timings CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- task_metadata -->
+    <changeSet id="v001-task-metadata" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.task_metadata (
+                task_id BIGINT NOT NULL,
+                key VARCHAR(100) NOT NULL,
+                value TEXT,
+                CONSTRAINT fk_task_metadata_task_id FOREIGN KEY (task_id)
+                    REFERENCES designgen.design_task(id) ON DELETE CASCADE
+            );
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.task_metadata CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- product -->
+    <changeSet id="v001-product" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.product (
+                id BIGSERIAL PRIMARY KEY,
+                product_id VARCHAR(50) NOT NULL UNIQUE,
+                name VARCHAR(200) NOT NULL,
+                description TEXT,
+                category VARCHAR(50) NOT NULL,
+                style VARCHAR(50) NOT NULL,
+                color VARCHAR(50),
+                material VARCHAR(50),
+                price DECIMAL(19,2) NOT NULL DEFAULT 0,
+                image_url VARCHAR(500),
+                purchase_url VARCHAR(500),
+                relevance_score DOUBLE PRECISION DEFAULT 0,
+                popularity INT DEFAULT 0,
+                in_stock BOOLEAN DEFAULT TRUE,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.product CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- customer_order -->
+    <changeSet id="v001-customer-order" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.customer_order (
+                id BIGSERIAL PRIMARY KEY,
+                order_id VARCHAR(36) NOT NULL UNIQUE,
+                user_id VARCHAR(36) NOT NULL,
+                task_id VARCHAR(36) NOT NULL,
+                total_amount DECIMAL(19,2) NOT NULL DEFAULT 0,
+                status VARCHAR(20) NOT NULL,
+                shipping_address VARCHAR(500),
+                notes VARCHAR(500),
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                paid_at TIMESTAMP,
+                shipped_at TIMESTAMP,
+                delivered_at TIMESTAMP
+            );
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.customer_order CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- order_item -->
+    <changeSet id="v001-order-item" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.order_item (
+                id BIGSERIAL PRIMARY KEY,
+                order_id BIGINT NOT NULL,
+                product_id VARCHAR(50) NOT NULL,
+                product_name VARCHAR(200) NOT NULL,
+                quantity INT NOT NULL DEFAULT 1,
+                price DECIMAL(19,2) NOT NULL,
+                subtotal DECIMAL(19,2) NOT NULL,
+                customizations TEXT,
+                CONSTRAINT fk_order_item_order_id FOREIGN KEY (order_id)
+                    REFERENCES designgen.customer_order(id) ON DELETE CASCADE
+            );
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.order_item CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- Indexes -->
+    <changeSet id="v001-indexes" author="designgen">
+        <sql>
+            CREATE INDEX IF NOT EXISTS idx_design_task_task_id ON designgen.design_task (task_id);
+            CREATE INDEX IF NOT EXISTS idx_design_task_user_id ON designgen.design_task (user_id);
+            CREATE INDEX IF NOT EXISTS idx_design_task_status_started ON designgen.design_task (status, started_at);
+            CREATE INDEX IF NOT EXISTS idx_design_task_completed_at ON designgen.design_task (completed_at);
+            CREATE INDEX IF NOT EXISTS idx_product_category ON designgen.product (category);
+            CREATE INDEX IF NOT EXISTS idx_product_style ON designgen.product (style);
+            CREATE INDEX IF NOT EXISTS idx_product_in_stock ON designgen.product (in_stock);
+            CREATE INDEX IF NOT EXISTS idx_customer_order_user_id ON designgen.customer_order (user_id);
+            CREATE INDEX IF NOT EXISTS idx_customer_order_status ON designgen.customer_order (status);
+        </sql>
+        <rollback>
+            DROP INDEX IF EXISTS designgen.idx_design_task_task_id;
+            DROP INDEX IF EXISTS designgen.idx_design_task_user_id;
+            DROP INDEX IF EXISTS designgen.idx_design_task_status_started;
+            DROP INDEX IF EXISTS designgen.idx_design_task_completed_at;
+            DROP INDEX IF EXISTS designgen.idx_product_category;
+            DROP INDEX IF EXISTS designgen.idx_product_style;
+            DROP INDEX IF EXISTS designgen.idx_product_in_stock;
+            DROP INDEX IF EXISTS designgen.idx_customer_order_user_id;
+            DROP INDEX IF EXISTS designgen.idx_customer_order_status;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,10 @@
+yandex:
+  cloud:
+    enabled: ${YC_CLOUD_ENABLED:false}
+    sa-key-file: ${YC_SA_KEY_FILE:}
+    lockbox:
+      enabled: ${YC_LOCKBOX_ENABLED:false}
+    identity-hub:
+      enabled: ${YC_IDENTITY_HUB_ENABLED:false}
+      organization-id: ${YC_ORG_ID:}
+      user-pool-id: ${YC_USER_POOL_ID:}

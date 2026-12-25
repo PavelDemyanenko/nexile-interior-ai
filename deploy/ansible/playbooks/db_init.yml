@@ -1,0 +1,23 @@
+---
+# One-time database preparation before the first start: the schema and search_path the app expects
+# (Liquibase creates the tables). Extensions (uuid-ossp, pgcrypto, vector) are enabled by provision.sh.
+- name: Prepare the PostgreSQL schema
+  hosts: app
+  tasks:
+    - name: Create schema and role settings
+      ansible.builtin.shell: |
+        set -e
+        # read ONE value instead of sourcing the file: other entries (e.g. a mailbox password with '&') are not shell-safe
+        export PGPASSWORD="$(sed -n 's/^YC_POSTGRES_PASSWORD_PROD=//p' /run/designgen/app.env)" PGSSLMODE={{ 'disable' if pg_host == '127.0.0.1' else 'require' }}
+        psql -h {{ pg_host }} -p {{ 5432 if pg_host == '127.0.0.1' else 6432 }} -U {{ db_user }} -d {{ db_name }} -v ON_ERROR_STOP=1 <<'SQL'
+        CREATE SCHEMA IF NOT EXISTS designgen;
+        ALTER ROLE {{ db_user }} SET search_path TO designgen, public;
+        SELECT extname FROM pg_extension ORDER BY 1;
+        SQL
+      become: true
+      register: db_init
+      changed_when: "'CREATE SCHEMA' in db_init.stdout"
+      no_log: false
+    - name: Show enabled extensions
+      ansible.builtin.debug:
+        msg: "{{ db_init.stdout_lines }}"

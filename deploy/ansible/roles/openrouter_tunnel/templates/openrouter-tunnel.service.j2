@@ -1,0 +1,21 @@
+[Unit]
+Description=SSH port forward 127.0.0.2:443 -> openrouter.ai:443 via {{ vps_host }}
+After=network-online.target designgen-secrets.service
+Wants=network-online.target
+Requires=designgen-secrets.service
+
+[Service]
+# cloud-init's manage_etc_hosts regenerates /etc/hosts from its own template on every boot (confirmed live: a VM
+# stop/start via pause.sh/resume.sh wiped the line Ansible had added), silently sending the app to OpenRouter's real
+# IP - which then 403s Russian traffic instead of failing loudly. Self-heal it here on every start, not just at
+# provisioning time.
+ExecStartPre=/bin/sh -c 'grep -qxF "127.0.0.2 openrouter.ai" /etc/hosts || echo "127.0.0.2 openrouter.ai" >> /etc/hosts'
+ExecStart=/usr/bin/ssh -N -i /run/designgen/secrets/tunnel_key -o IdentitiesOnly=yes \
+  -o UserKnownHostsFile=/etc/designgen/vps_known_hosts -o StrictHostKeyChecking=yes \
+  -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o ConnectTimeout=15 \
+  -L 127.0.0.2:443:openrouter.ai:443 root@{{ vps_host }}
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

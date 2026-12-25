@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Per-account preference for the automatic "design completed" email (see
+        NotificationManager.sendCombinedDesignEmail). DEFAULT TRUE both satisfies "on by default
+        for new users" and backfills existing accounts with the value that matches their current,
+        unconditional behavior - nobody's experience changes until they explicitly opt out.
+    -->
+    <changeSet id="v023-email-notifications-preference" author="designgen">
+        <sql>
+            ALTER TABLE designgen.app_user
+            ADD COLUMN IF NOT EXISTS email_notifications_enabled BOOLEAN NOT NULL DEFAULT TRUE;
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE designgen.app_user DROP COLUMN IF EXISTS email_notifications_enabled;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

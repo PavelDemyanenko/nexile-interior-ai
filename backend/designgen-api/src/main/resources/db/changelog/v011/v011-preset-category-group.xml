@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v011-preset-category-group" author="designgen">
+        <comment>
+            Add category_group column to design_preset to enable Hybrid Product RAG.
+            Presets sharing the same category_group (e.g. "scandinavian") allow the
+            product matching service to instantly narrow the product pool to the
+            relevant style family, avoiding a full-catalog scan.
+        </comment>
+        <sql>
+            ALTER TABLE designgen.design_preset
+            ADD COLUMN IF NOT EXISTS category_group VARCHAR(100);
+
+            CREATE INDEX IF NOT EXISTS idx_preset_category_group
+            ON designgen.design_preset(category_group);
+        </sql>
+        <rollback>
+            DROP INDEX IF EXISTS designgen.idx_preset_category_group;
+            ALTER TABLE designgen.design_preset DROP COLUMN IF EXISTS category_group;
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v011-product-hybrid-search-indexes" author="designgen">
+        <comment>
+            Composite indexes optimized for Hybrid Product RAG queries:
+            - idx_product_category_anchor: filters by style+category+in_stock,
+              only for products with images, sorted by popularity (for 3 Anchor products).
+            - idx_product_category_context: broader filter by style+in_stock,
+              sorted by popularity (for N Context products).
+        </comment>
+        <sql>
+            CREATE INDEX IF NOT EXISTS idx_product_category_anchor
+            ON designgen.product (style, category, in_stock, popularity DESC)
+            WHERE image_url IS NOT NULL;
+
+            CREATE INDEX IF NOT EXISTS idx_product_category_context
+            ON designgen.product (style, in_stock, popularity DESC);
+        </sql>
+        <rollback>
+            DROP INDEX IF EXISTS designgen.idx_product_category_anchor;
+            DROP INDEX IF EXISTS designgen.idx_product_category_context;
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v011-preset-category-group-seed" author="designgen">
+        <comment>
+            Populate category_group for existing seed presets so the hybrid
+            search can group related styles together.
+        </comment>
+        <sql>
+            UPDATE designgen.design_preset SET category_group = 'scandinavian'
+                WHERE slug IN ('scandinavian-minimal', 'modern-classic', 'eco-style');
+            UPDATE designgen.design_preset SET category_group = 'loft'
+                WHERE slug IN ('industrial-loft', 'brutalist');
+            UPDATE designgen.design_preset SET category_group = 'neoclassic'
+                WHERE slug IN ('french-provencal', 'art-deco');
+            UPDATE designgen.design_preset SET category_group = 'japanese'
+                WHERE slug IN ('japanese-minimal');
+            UPDATE designgen.design_preset SET category_group = 'bohemian'
+                WHERE slug IN ('bohemian-chic', 'tropical');
+            UPDATE designgen.design_preset SET category_group = 'mediterranean'
+                WHERE slug IN ('mediterranean');
+            UPDATE designgen.design_preset SET category_group = 'midcentury'
+                WHERE slug IN ('mid-century-modern');
+        </sql>
+        <rollback>
+            UPDATE designgen.design_preset SET category_group = NULL;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,4 @@
+# Environment state (ids, addresses) and local overrides: never committed
+.state/
+env/*.env
+!env/example.env

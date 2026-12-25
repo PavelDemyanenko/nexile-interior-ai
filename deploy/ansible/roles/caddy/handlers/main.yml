@@ -1,0 +1,12 @@
+---
+# A plain `caddy reload` reads the Caddyfile through the container's own bind-mounted view of it -
+# but the template task above replaces the host file atomically (temp + rename), so an
+# already-running container's mount stays pinned to the old file's inode. `reload` then silently
+# re-applies the STALE content with no error. A full container restart re-establishes the mount
+# against the current file, so it always sees what was just templated. Confirmed live 2026-10-04:
+# a Caddyfile change survived `caddy reload` showing "changed" but never took effect until this.
+- name: reload caddy
+  ansible.builtin.command:
+    cmd: docker restart designgen-caddy
+  become: true
+  changed_when: true

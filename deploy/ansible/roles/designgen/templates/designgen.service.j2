@@ -1,0 +1,16 @@
+[Unit]
+Description=DesignGen (API + queue consumer) and Caddy via docker compose
+Requires=docker.service designgen-secrets.service
+After=docker.service designgen-secrets.service{% if openrouter_via_tunnel | bool %} openrouter-tunnel.service{% endif %} network-online.target
+Wants={% if openrouter_via_tunnel | bool %}openrouter-tunnel.service {% endif %}network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/designgen
+ExecStart=/usr/bin/docker compose -f /opt/designgen/docker-compose.yml up -d --remove-orphans
+ExecStop=/usr/bin/docker compose -f /opt/designgen/docker-compose.yml stop
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

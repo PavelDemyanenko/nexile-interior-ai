@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- billing tables (Stage 4 — placeholder, will be expanded) -->
+    <changeSet id="v003-billing" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.subscription (
+                id BIGSERIAL PRIMARY KEY,
+                user_id VARCHAR(36) NOT NULL UNIQUE,
+                plan VARCHAR(20) NOT NULL DEFAULT 'START',
+                status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+                credits_per_month INT NOT NULL DEFAULT 10,
+                credits_used_this_month INT NOT NULL DEFAULT 0,
+                current_period_start TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                current_period_end TIMESTAMP,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE IF NOT EXISTS designgen.credit_account (
+                id BIGSERIAL PRIMARY KEY,
+                user_id VARCHAR(36) NOT NULL UNIQUE,
+                balance INT NOT NULL DEFAULT 0,
+                version INT NOT NULL DEFAULT 0,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE IF NOT EXISTS designgen.credit_transaction (
+                id BIGSERIAL PRIMARY KEY,
+                user_id VARCHAR(36) NOT NULL,
+                amount INT NOT NULL,
+                type VARCHAR(20) NOT NULL,
+                description VARCHAR(500),
+                task_id VARCHAR(36),
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_credit_transaction_user_id
+                ON designgen.credit_transaction (user_id);
+            CREATE INDEX IF NOT EXISTS idx_credit_transaction_created_at
+                ON designgen.credit_transaction (created_at DESC);
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.credit_transaction CASCADE;
+            DROP TABLE IF EXISTS designgen.credit_account CASCADE;
+            DROP TABLE IF EXISTS designgen.subscription CASCADE;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

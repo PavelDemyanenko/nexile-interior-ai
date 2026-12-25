@@ -1,0 +1,12 @@
+# Local demo entrypoint. The full stack (PostgreSQL+pgvector, Redis, MinIO + bucket setup,
+# Mailpit profile, Adminer, Grafana, Prometheus, API and worker) is defined once in
+# backend/docker-compose.yml and included here so `docker compose up -d` works from the repo root.
+#
+#   cp .env.example .env     # optional - all values have working defaults
+#   docker compose up -d
+#   curl http://localhost:8080/actuator/health
+#
+# Runs in mock LLM mode by default (no external API keys). Set LLM_PROVIDER + a key in .env for
+# real generation. See backend/docker-compose.yml for the service list and README.md for details.
+include:
+  - ./backend/docker-compose.yml

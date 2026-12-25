@@ -1,0 +1,20 @@
+# ===== Hybrid RAG product matching (embeddings) =====
+# Off by default everywhere - only enable once v030/v031 (designgen.product_embedding table +
+# HNSW index) are confirmed actually applied (not silently MARK_RAN-skipped because the
+# `vector` extension isn't really enabled - see those migrations' own comments) and a backfill
+# (POST /api/v1/products/backfill-embeddings) has run. See ProductEmbeddingConfig.
+product-matching:
+  embeddings:
+    enabled: ${PRODUCT_EMBEDDINGS_ENABLED:false}
+    # gemini-embedding-001, not text-embedding-004 - the catalog and every generation session's
+    # query text are in Russian; text-embedding-004 is Google's English-only model.
+    # text-multilingual-embedding-002 (originally planned - see plan doc) turned out to be a
+    # Vertex AI-only model: confirmed live, it 404s against the public Generative Language API
+    # (generativelanguage.googleapis.com) that this app's API-key/AI-Studio client actually calls
+    # ("models/text-multilingual-embedding-002 is not found ... or is not supported for
+    # embedContent"). gemini-embedding-001 is multilingual and IS available on that API. Its
+    # native output is 3072-dim, but it supports Matryoshka truncation via output_dimensionality -
+    # 768 is one of Google's documented supported truncation sizes, matching the vector(768)
+    # column in v030's DDL.
+    model: ${PRODUCT_EMBEDDINGS_MODEL:gemini-embedding-001}
+    dimensions: ${PRODUCT_EMBEDDINGS_DIMENSIONS:768}

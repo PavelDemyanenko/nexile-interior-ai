@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Заказ успешно оформлен — Interior AI</title>
+    <style>
+        body { background-color: #141313; color: #e5e2e1; font-family: 'Geist', Arial, sans-serif; margin: 0; padding: 0; }
+        .wrapper { width: 100%; background-color: #141313; padding: 40px 0; }
+        .container { max-width: 600px; margin: 0 auto; background-color: #201f1f; border-radius: 24px; border: 1px solid #262626; overflow: hidden; }
+        .header { padding: 32px; text-align: center; }
+        .logo { font-size: 20px; font-weight: 600; color: #ffffff; }
+        .logo span { color: #E94560; }
+        .content { padding: 24px 32px 32px 32px; text-align: center; }
+        h1 { font-size: 24px; font-weight: 600; color: #ffffff; margin-bottom: 16px; }
+        p { font-size: 16px; line-height: 24px; color: #c4c7c8; margin-bottom: 24px; }
+        .order-box { background-color: #1c1b1b; border-radius: 16px; border: 1px solid #262626; padding: 20px; margin-bottom: 24px; text-align: left; }
+        .order-row { font-size: 14px; color: #c4c7c8; margin-bottom: 8px; }
+        .order-row span { font-family: 'JetBrains Mono', monospace; color: #ffffff; font-weight: 600; }
+        .btn { display: inline-block; background-color: #E94560; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none; padding: 16px 32px; border-radius: 12px; box-shadow: 0 0 20px rgba(233,69,96,0.4); }
+        .footer { padding: 24px 32px; text-align: center; font-size: 12px; color: #767676; border-top: 1px solid #262626; }
+    </style>
+</head>
+<body>
+    <table class="wrapper" width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+            <td align="center">
+                <table class="container" width="100%" cellpadding="0" cellspacing="0">
+                    <tr><td class="header"><div class="logo">Interior <span>AI</span></div></td></tr>
+                    <tr>
+                        <td class="content">
+                            <h1>Заказ успешно оформлен!</h1>
+                            <p>Спасибо за покупку! Мы начали формирование вашего заказа на доставку мебели и элементов декора.</p>
+
+                            <div class="order-box">
+                                <div class="order-row">Номер заказа: <span>#{{order_id}}</span></div>
+                                <div class="order-row">Сумма оплаты: <span>{{total_amount}}</span></div>
+                                <div class="order-row" style="margin-top: 12px;">Состав: <br><span style="font-family: 'Geist', sans-serif; font-weight: 400; color: #c4c7c8;">{{items_summary}}</span></div>
+                            </div>
+
+                            <a href="{{app_base_url}}/orders/{{order_id}}" class="btn">Статус заказа</a>
+                        </td>
+                    </tr>
+                    <tr><td class="footer">© 2026 Interior AI. Служба поддержки: support@interior-ai.local</td></tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

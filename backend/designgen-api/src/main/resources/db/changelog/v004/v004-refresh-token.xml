@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- refresh_token -->
+    <changeSet id="v004-refresh-token" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.refresh_token (
+                id BIGSERIAL PRIMARY KEY,
+                token_id VARCHAR(36) NOT NULL UNIQUE,
+                user_id VARCHAR(36) NOT NULL,
+                token_hash VARCHAR(500) NOT NULL,
+                expires_at TIMESTAMP NOT NULL,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                ip_address VARCHAR(45),
+                user_agent VARCHAR(255),
+                revoked BOOLEAN NOT NULL DEFAULT FALSE,
+                revoked_at TIMESTAMP,
+                revoked_reason VARCHAR(255)
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_refresh_token_user_id ON designgen.refresh_token (user_id);
+            CREATE INDEX IF NOT EXISTS idx_refresh_token_expires_at ON designgen.refresh_token (expires_at);
+            CREATE INDEX IF NOT EXISTS idx_refresh_token_revoked ON designgen.refresh_token (revoked);
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.refresh_token CASCADE;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

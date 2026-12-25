@@ -1,0 +1,28 @@
+---
+# Full configuration of an environment. Safe to re-run (idempotent).
+#   ./ansible.sh -i inventory/test playbooks/site.yml --check --diff     # dry run
+#   ./ansible.sh -i inventory/test playbooks/site.yml
+# The application itself is deployed by deploy.yml (needs -e image=<registry>/designgen:<git-hash>).
+
+# 1. VPS abroad: authorise the restricted tunnel key (only add a line, nothing else on the VPS is touched)
+- name: VPS - allow the OpenRouter tunnel key
+  hosts: vps
+  gather_facts: false
+  tasks:
+    - name: Tunnel key may only forward openrouter.ai:443
+      ansible.builtin.lineinfile:
+        path: /root/.ssh/authorized_keys
+        regexp: 'designgen-{{ hostvars[groups["app"][0]].env_name }}-tunnel$'
+        line: 'restrict,port-forwarding,permitopen="openrouter.ai:443" {{ hostvars[groups["app"][0]].tunnel_public_key }}'
+        create: true
+        mode: "0600"
+      when: hostvars[groups["app"][0]].openrouter_via_tunnel | default(true) | bool
+
+# 2. The VM
+- name: App VM
+  hosts: app
+  roles:
+    - base
+    - secrets
+    - openrouter_tunnel
+    - caddy

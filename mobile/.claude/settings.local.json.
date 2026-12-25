@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__java-decompiler__get_decompiled_source",
+      "Bash(/home/pavel/repos/ai-designer/blueprint/designgen/deploy/yc/db-select.sh:*)"
+    ]
+  }
+}

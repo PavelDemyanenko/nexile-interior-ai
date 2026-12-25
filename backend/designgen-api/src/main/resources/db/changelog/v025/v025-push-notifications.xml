@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Push notifications (FCM). One row per physical device/install, not per user - a user can
+        have several devices. Uniqueness is on the token itself (not (user_id, token)): a token
+        always belongs to exactly one current owner, so if the same token is re-registered under a
+        different userId (re-login as another account on the same device), the row must be
+        reassigned rather than duplicated - otherwise the previous owner would keep receiving push
+        meant for whoever is logged in now. push_notifications_enabled defaults TRUE, mirroring
+        email_notifications_enabled (v023) - this is transactional parity for "your design is
+        ready," not an opt-in marketing preference like marketing_emails_enabled (v024).
+    -->
+    <changeSet id="v025-push-notifications" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.device_token (
+                id BIGSERIAL PRIMARY KEY,
+                token VARCHAR(4096) NOT NULL,
+                platform VARCHAR(10) NOT NULL,
+                user_id VARCHAR(64) NOT NULL,
+                created_at TIMESTAMP NOT NULL DEFAULT now(),
+                updated_at TIMESTAMP NOT NULL DEFAULT now(),
+                CONSTRAINT uq_device_token_token UNIQUE (token)
+            );
+            CREATE INDEX IF NOT EXISTS idx_device_token_user_id ON designgen.device_token (user_id);
+
+            ALTER TABLE designgen.app_user
+            ADD COLUMN IF NOT EXISTS push_notifications_enabled BOOLEAN NOT NULL DEFAULT TRUE;
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE designgen.app_user DROP COLUMN IF EXISTS push_notifications_enabled;
+                DROP TABLE IF EXISTS designgen.device_token;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

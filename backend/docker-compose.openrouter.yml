@@ -1,0 +1,14 @@
+# Локальный запуск designgen-api с llm.provider=openrouter (Google GenAI не нужен).
+# Запускать через ./scripts/docker-up.sh --openrouter (он подставляет ключ из .env.local и прокси):
+#   docker compose --env-file .env --env-file .env.local \
+#     -f docker-compose.yml -f docker-compose.openrouter.yml up -d designgen-api
+#
+# OpenRouter отвечает 403 на российские IP, поэтому исходящие запросы приложения идут через прокси:
+# JAVA_TOOL_OPTIONS собирает docker-up.sh из OPENROUTER_PROXY (или https_proxy оболочки). Локальные
+# сервисы (postgres/redis/minio) в прокси не ходят.
+services:
+  designgen-api:
+    environment:
+      LLM_PROVIDER: openrouter
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      JAVA_TOOL_OPTIONS: ${OPENROUTER_JAVA_OPTS:-}

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v008-app-notification" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.app_notification (
+                id BIGSERIAL PRIMARY KEY,
+                notification_id VARCHAR(36) NOT NULL UNIQUE,
+                user_id VARCHAR(36) NOT NULL,
+                task_id VARCHAR(36),
+                type VARCHAR(20) NOT NULL,
+                title VARCHAR(200),
+                message TEXT,
+                image_path VARCHAR(500),
+                is_read BOOLEAN NOT NULL DEFAULT false,
+                created_at TIMESTAMP NOT NULL DEFAULT NOW()
+            );
+            CREATE INDEX IF NOT EXISTS idx_notification_user_id ON designgen.app_notification (user_id);
+            CREATE INDEX IF NOT EXISTS idx_notification_user_read ON designgen.app_notification (user_id, is_read);
+        </sql>
+        <rollback>
+            <sql>
+                DROP TABLE IF EXISTS designgen.app_notification CASCADE;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

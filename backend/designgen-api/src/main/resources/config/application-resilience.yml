@@ -1,0 +1,52 @@
+# ===== Resilience Configuration =====
+resilience4j:
+  retry:
+    instances:
+      llmService:
+        maxAttempts: 3
+        waitDuration: 1s
+        retryExceptions:
+          - java.net.SocketTimeoutException
+          - java.net.ConnectException
+      storageService:
+        maxAttempts: 2
+        waitDuration: 500ms
+  circuitbreaker:
+    instances:
+      llmService:
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: 10s
+        permittedNumberOfCallsInHalfOpenState: 5
+        minimumNumberOfCalls: 10
+        waitDurationInOpenState: 30s
+
+# ===== API Rate Limiter (per-user / per-IP) =====
+# Limits abusive callers from overloading API endpoints.
+# Auth endpoints are keyed by IP (no JWT at login).
+# All other endpoints are keyed by JWT subject (user ID).
+api:
+  rate-limiter:
+    enabled: ${API_RATE_LIMITER_ENABLED:true}
+    # Reverse proxies in front of the app that append to X-Forwarded-For (0 = ignore the header).
+    trusted-proxy-hops: ${API_TRUSTED_PROXY_HOPS:0}
+    auth:
+      limit: ${API_RATE_LIMIT_AUTH:10}        # login/register attempts per minute per IP
+      period: 1m
+      timeout: 0s                              # fail fast — no wait
+    design:
+      limit: ${API_RATE_LIMIT_DESIGN:10}       # generation requests per minute per user
+      period: 1m
+      timeout: 0s
+    upload:
+      limit: ${API_RATE_LIMIT_UPLOAD:20}       # file uploads per minute per user
+      period: 1m
+      timeout: 0s
+    orders:
+      limit: ${API_RATE_LIMIT_ORDERS:30}       # order operations per minute per user
+      period: 1m
+      timeout: 0s
+    products:
+      limit: ${API_RATE_LIMIT_PRODUCTS:5}      # product-list emails (send-list) per minute per user
+      period: 1m
+      timeout: 0s

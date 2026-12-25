@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        The purchases table was created in v026 as `rustore_purchase` when the only payment
+        provider was a single store. Billing is now provider-agnostic (PaymentVerificationService),
+        so the table is renamed to the neutral `purchase`. The JPA entity maps to `purchase`
+        (designgen-billing Purchase). On a database that already ran v026 this renames the existing
+        table; on a fresh database v026 creates `rustore_purchase` and this renames it right after.
+    -->
+    <changeSet id="v035-provider-neutral-purchases" author="designgen">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="rustore_purchase" schemaName="designgen"/>
+        </preConditions>
+        <sql>
+            ALTER TABLE designgen.rustore_purchase RENAME TO purchase;
+        </sql>
+        <rollback>
+            ALTER TABLE designgen.purchase RENAME TO rustore_purchase;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

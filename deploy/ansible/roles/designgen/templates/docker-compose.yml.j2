@@ -1,0 +1,112 @@
+# Managed by Ansible. Host networking on purpose: the app must see 127.0.0.2:443 (OpenRouter tunnel) and
+# Caddy binds the VM's private address. Ports 8080 is NOT exposed to the internet (security group: 80/443/22 only).
+services:
+{% if pg_host == '127.0.0.1' %}
+  # PostgreSQL on the VM itself (instead of Managed PostgreSQL, to save money): only 127.0.0.1:5432, same user/db and the
+  # password YC_POSTGRES_PASSWORD_PROD from Lockbox. The first start creates the user and database; the data is restored
+  # from a pg_dump (deploy/yc/pg-local-*.sh). Backups: deploy/yc/pg-local-backup.sh.
+  postgres:
+    image: {{ registry_host }}/pgvector:pg16
+    container_name: designgen-postgres
+    network_mode: host
+    restart: unless-stopped
+    mem_limit: 768m
+    env_file:
+      - /run/designgen/app.env
+    environment:
+      POSTGRES_USER: {{ db_user }}
+      POSTGRES_DB: {{ db_name }}
+    entrypoint: ["sh", "-c", "export POSTGRES_PASSWORD=\"$$YC_POSTGRES_PASSWORD_PROD\"; exec docker-entrypoint.sh postgres -c listen_addresses=127.0.0.1 -c port=5432 -c max_connections=60 -c shared_buffers=128MB -c effective_cache_size=384MB -c work_mem=4MB -c maintenance_work_mem=64MB"]
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U {{ db_user }} -d {{ db_name }}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+{% endif %}
+{% if redis_host == '127.0.0.1' %}
+  # Redis on the VM itself (used when no Managed Redis cluster exists, e.g. after the zone a outage): only 127.0.0.1,
+  # password and persistence like the managed one. The password is YC_REDIS_PASSWORD_PROD from the same Lockbox secret.
+  redis:
+    image: {{ registry_host }}/redis:7-alpine
+    container_name: designgen-redis
+    network_mode: host
+    restart: unless-stopped
+    env_file:
+      - /run/designgen/app.env
+    command: ["sh", "-c", "exec redis-server --bind 127.0.0.1 --port 6379 --requirepass \"$$YC_REDIS_PASSWORD_PROD\" --appendonly yes --save 300 10"]
+    volumes:
+      - redis_data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+{% endif %}
+  designgen:
+    image: {{ image }}
+    container_name: designgen
+    network_mode: host
+    user: "1000:1000"
+    restart: unless-stopped
+{% if redis_host == '127.0.0.1' or pg_host == '127.0.0.1' %}
+    depends_on:
+{% if redis_host == '127.0.0.1' %}
+      - redis
+{% endif %}
+{% if pg_host == '127.0.0.1' %}
+      - postgres
+{% endif %}
+{% endif %}
+    env_file:
+      - /opt/designgen/app-static.env
+      - /run/designgen/app.env
+    volumes:
+      - /run/designgen/secrets:/run/designgen/secrets:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  caddy:
+    image: {{ registry_host }}/caddy:2.8
+    container_name: designgen-caddy
+    network_mode: host
+    restart: unless-stopped
+    depends_on:
+      - designgen
+    volumes:
+      - /opt/designgen/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /opt/designgen/sites-enabled:/etc/caddy/sites-enabled:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+volumes:
+  caddy_data:
+  caddy_config:
+{% if redis_host == '127.0.0.1' %}
+  redis_data:
+{% endif %}
+{% if pg_host == '127.0.0.1' %}
+  pg_data:
+{% endif %}

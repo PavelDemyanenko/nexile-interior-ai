@@ -1,0 +1,56 @@
+---
+# OpenRouter answers 403 to Russian IPs (including Yandex Cloud). openrouter.ai:443 is reached through an SSH
+# port forward to a VPS abroad: the app talks TLS to the real openrouter.ai (valid certificate), the VPS only
+# relays encrypted bytes. The key used here can do nothing but forward that one port (see the vps play).
+- name: Tunnel host name resolves locally (TLS still validates against openrouter.ai)
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '\sopenrouter\.ai$'
+    line: "127.0.0.2 openrouter.ai"
+  become: true
+  when: openrouter_via_tunnel | bool
+
+- name: Trust the VPS host key (re-pinned whenever vps_host changes)
+  # `creates:` would pin the key forever: when the VPS moved to a new address the unit kept dialling
+  # the dead one and OpenRouter went down for every generation (2026-12-02). vps_host is a dyn-DNS
+  # name now, and this task re-keyscans as soon as the pinned entry no longer matches it.
+  ansible.builtin.shell: |
+    set -e
+    CUR=/etc/designgen/vps_known_hosts
+    if [ -s "$CUR" ] && cut -d' ' -f1 "$CUR" | grep -qxF '{{ vps_host }}'; then exit 0; fi
+    ssh-keyscan -T 10 -t ed25519 {{ vps_host }} > "$CUR.new" 2>/dev/null
+    test -s "$CUR.new"
+    mv "$CUR.new" "$CUR"
+    echo repinned
+  register: vps_pin
+  changed_when: "'repinned' in vps_pin.stdout"
+  become: true
+  when: openrouter_via_tunnel | bool
+
+- name: openrouter-tunnel.service
+  ansible.builtin.template:
+    src: openrouter-tunnel.service.j2
+    dest: /etc/systemd/system/openrouter-tunnel.service
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: openrouter_via_tunnel | bool
+  notify: restart tunnel
+
+- name: Tunnel enabled and running
+  ansible.builtin.systemd:
+    name: openrouter-tunnel
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true
+  when: openrouter_via_tunnel | bool
+
+- name: No tunnel wanted - remove the hosts entry
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '\sopenrouter\.ai$'
+    state: absent
+  become: true
+  when: not (openrouter_via_tunnel | bool)

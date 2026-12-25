@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Sets design_preset.priority to the number of catalog products available for
+        that preset's style, so styles with a well-stocked product catalog rank higher
+        in the "popular presets" ordering (PresetRepository.findMostPopular /
+        findByCategoryGroupOrderByUsageDesc: ORDER BY usage_count + priority DESC).
+        usage_count itself is untouched - it stays a pure, real usage metric.
+
+        This is a one-time snapshot of product counts at migration time, not a live
+        computation - if this runs before the product catalog is populated (e.g. on a
+        prod deploy that lands before the CSV import step), every preset gets
+        priority = 0, which is a no-op vs. today's usage_count-only ordering, not a
+        regression. After the product catalog is (re)populated, re-run this same
+        UPDATE (e.g. via a follow-up changeset) to refresh priority.
+    -->
+    <changeSet id="v021-preset-priority-from-product-count" author="designgen">
+        <sql>
+            UPDATE designgen.design_preset dp
+            SET priority = COALESCE(pc.product_count, 0)
+            FROM (
+                SELECT style, COUNT(*) AS product_count
+                FROM designgen.product
+                GROUP BY style
+            ) pc
+            WHERE dp.style = pc.style;
+
+            UPDATE designgen.design_preset
+            SET priority = 0
+            WHERE style NOT IN (SELECT DISTINCT style FROM designgen.product);
+        </sql>
+        <rollback>
+            <sql>
+                UPDATE designgen.design_preset SET priority = 0;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

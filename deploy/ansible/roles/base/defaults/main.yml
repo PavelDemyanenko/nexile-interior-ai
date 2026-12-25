@@ -1,0 +1,9 @@
+---
+# The login user Ansible uses on the app host; added to the `docker` group unless it is root.
+admin_user: ubuntu
+
+# Distribution packages that provide Docker + Compose v2. Leave empty when Docker was installed
+# from another source (Docker CE from download.docker.com), otherwise apt conflicts with docker-ce.
+docker_packages:
+  - docker.io
+  - docker-compose-v2

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="data-test" context="dev,test" author="designgen">
+        <sql>
+            -- Тестовый пресет
+            INSERT INTO designgen.design_preset (name, slug, description, prompt, negative_prompt, style, mood, room_type, usage_count, active, priority)
+            SELECT 
+                'Скандинавский минимализм',
+                'scandinavian-minimal',
+                'Светлые тона, натуральные материалы, функциональность',
+                'Scandinavian minimalist interior design, light colors, natural materials, white walls, wooden floor, functional furniture, cozy atmosphere, large windows, neutral tones, photorealistic, 8k',
+                'dark, cluttered, ornate, traditional, heavy furniture, warm colors, low quality',
+                'Скандинавский',
+                'Спокойный, уютный',
+                'Гостиная',
+                100,
+                true,
+                1
+            WHERE NOT EXISTS (SELECT 1 FROM designgen.design_preset WHERE slug = 'scandinavian-minimal');
+
+            -- Цветовая палитра
+            INSERT INTO designgen.preset_color_palette (preset_id, color)
+            SELECT id, color FROM (
+                SELECT id, 'Белый' as color FROM designgen.design_preset WHERE slug = 'scandinavian-minimal'
+                UNION ALL
+                SELECT id, 'Бежевый' FROM designgen.design_preset WHERE slug = 'scandinavian-minimal'
+                UNION ALL
+                SELECT id, 'Серый' FROM designgen.design_preset WHERE slug = 'scandinavian-minimal'
+                UNION ALL
+                SELECT id, 'Древесный' FROM designgen.design_preset WHERE slug = 'scandinavian-minimal'
+            ) t
+            WHERE NOT EXISTS (
+                SELECT 1 FROM designgen.preset_color_palette pcp 
+                WHERE pcp.preset_id = t.id AND pcp.color = t.color
+            );
+
+            -- Тестовый продукт
+            INSERT INTO designgen.product (product_id, name, description, category, style, color, material, price, image_url, purchase_url, relevance_score, popularity, in_stock)
+            SELECT 
+                'prod-001',
+                'Скандинавский диван',
+                'Уютный диван в скандинавском стиле из натуральных материалов',
+                'мебель',
+                'Скандинавский',
+                'Серый',
+                'Ткань, дерево',
+                45000,
+                'https://example.com/products/sofa.jpg',
+                'https://marketplace.com/product/001',
+                0.95,
+                10,
+                true
+            WHERE NOT EXISTS (SELECT 1 FROM designgen.product WHERE product_id = 'prod-001');
+
+            -- Тестовый пользователь
+            INSERT INTO designgen.app_user (user_id, email, username, active, email_verified)
+            SELECT 
+                'test-user-1',
+                'test@example.com',
+                'testuser',
+                true,
+                true
+            WHERE NOT EXISTS (SELECT 1 FROM designgen.app_user WHERE user_id = 'test-user-1');
+
+            -- Роль пользователя
+            INSERT INTO designgen.user_roles (user_id, role)
+            SELECT 'test-user-1', 'USER'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM designgen.user_roles 
+                WHERE user_id = 'test-user-1' AND role = 'USER'
+            );
+        </sql>
+        <rollback>
+            <sql>
+                DELETE FROM designgen.user_roles WHERE user_id = 'test-user-1';
+                DELETE FROM designgen.app_user WHERE user_id = 'test-user-1';
+                DELETE FROM designgen.product WHERE product_id = 'prod-001';
+                DELETE FROM designgen.preset_color_palette WHERE preset_id = (SELECT id FROM designgen.design_preset WHERE slug='scandinavian-minimal');
+                DELETE FROM designgen.design_preset WHERE slug = 'scandinavian-minimal';
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

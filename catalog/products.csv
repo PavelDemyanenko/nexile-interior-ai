@@ -1,0 +1,11 @@
+product_id,name,description,category,style,color,material,price,image_url,purchase_url,relevance_score,popularity,in_stock
+demo-sofa-01,Прямой диван (демо),Компактный прямой диван на деревянных ножках,мебель,Скандинавский,Бежевый,Ткань; дерево,45000,https://example.com/products/demo-sofa-01.jpg,https://example.com/shop/demo-sofa-01,0.9,12,true
+demo-armchair-01,Кресло букле (демо),Мягкое кресло с обивкой букле и гнутым каркасом,мебель,Джапанди,Кремовый,Букле; дерево,32000,https://example.com/products/demo-armchair-01.jpg,https://example.com/shop/demo-armchair-01,0.85,9,true
+demo-table-01,Обеденный стол (демо),Круглый обеденный стол на трёх ножках,мебель,Современный,Орех,Дерево,28000,https://example.com/products/demo-table-01.jpg,https://example.com/shop/demo-table-01,0.8,7,true
+demo-chair-01,Стул кухонный (демо),Стул с плетёным сиденьем и светлым каркасом,мебель,Скандинавский,Натуральный,Дерево; рогожка,9000,https://example.com/products/demo-chair-01.jpg,https://example.com/shop/demo-chair-01,0.75,15,true
+demo-lamp-01,Торшер (демо),Торшер на треноге с тканевым абажуром,свет,Современный,Чёрный,Металл; текстиль,7500,https://example.com/products/demo-lamp-01.jpg,https://example.com/shop/demo-lamp-01,0.7,11,true
+demo-rug-01,Ковёр (демо),Гладкий шерстяной ковёр нейтрального оттенка,текстиль,Скандинавский,Серый,Шерсть,18000,https://example.com/products/demo-rug-01.jpg,https://example.com/shop/demo-rug-01,0.65,6,true
+demo-shelf-01,Стеллаж (демо),Открытый стеллаж из светлого дерева,мебель,Современный,Светлое дерево,Дерево,21000,https://example.com/products/demo-shelf-01.jpg,https://example.com/shop/demo-shelf-01,0.6,5,true
+demo-vase-01,Ваза (демо),Керамическая ваза матовой глазури,декор,Джапанди,Терракота,Керамика,2500,https://example.com/products/demo-vase-01.jpg,https://example.com/shop/demo-vase-01,0.55,8,true
+demo-throw-01,Плед (демо),Вязаный плед крупной вязки,текстиль,Скандинавский,Бежевый,Хлопок; шерсть,3500,https://example.com/products/demo-throw-01.jpg,https://example.com/shop/demo-throw-01,0.5,10,true
+demo-art-01,Постер (демо),Абстрактный постер в тонкой раме,декор,Современный,Монохром,Бумага; металл,1800,https://example.com/products/demo-art-01.jpg,https://example.com/shop/demo-art-01,0.45,4,true

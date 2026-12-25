@@ -1,0 +1,7 @@
+# ===== Push notifications =====
+# The provider-agnostic seam is PushService (designgen-infrastructure). With no transport bean
+# present, LoggingPushService is used: pushes are logged, not sent. To enable real delivery, add a
+# PushService @Bean for your transport (FCM, a store push SDK, …). `push.enabled` is informational
+# for operators; the actual transport is chosen by which PushService bean exists.
+push:
+  enabled: ${PUSH_ENABLED:false}

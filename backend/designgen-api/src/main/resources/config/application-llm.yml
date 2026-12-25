@@ -1,0 +1,80 @@
+# ===== LLM / AI Provider Configuration =====
+# Supported providers:
+#   mock         — fallback (no external API), placeholder images + scripted responses
+#   google-genai — Google Gemini (requires GOOGLE_AI_API_KEY, full image-gen + batch)
+#   anthropic    — reserved for future Claude adapter
+#   openai       — reserved for future OpenAI adapter
+# Switching providers is a one-line change; no code modifications needed.
+llm:
+  provider: ${LLM_PROVIDER:mock}
+  temperature: ${AI_REASONING_TEMPERATURE:0.7}
+
+spring:
+  ai:
+    model:
+      chat: ${SPRING_AI_MODEL_CHAT:mock}
+      reasoning: ${AI_REASONING_MODEL:gemini-2.5-flash}
+      image: ${AI_IMAGE_MODEL:gemini-2.5-flash-image}
+    reasoning:
+      temperature: ${AI_REASONING_TEMPERATURE:0.7}
+    image:
+      temperature: ${AI_IMAGE_TEMPERATURE:0.9}
+    google:
+      genai:
+        api-key: ${GOOGLE_AI_API_KEY:}
+
+# ===== Room analysis (llm.provider=openrouter only) =====
+# A cheap vision model analyses the uploaded room photo (3 votes at different sizes, consensus) BEFORE the image is
+# generated: windows, big furniture, free floor/wall. The measured layout goes into the image prompt, products are
+# picked per slot (replace the existing sofa in place / add a piece into a free zone / decor / suggestions only), and
+# the finished picture is checked against the photo (a metric: log + response metadata, no regeneration).
+# room-analysis.model defaults to openrouter.vision-model (google/gemini-2.5-flash-lite).
+room-analysis:
+  enabled: ${ROOM_ANALYSIS_ENABLED:true}
+  replace:
+    categories: ${ROOM_ANALYSIS_REPLACE_CATEGORIES:sofa}     # main pieces restyled in place; add bed/table/desk once validated
+  add:
+    enabled: ${ROOM_ANALYSIS_ADD_ENABLED:true}
+    min-zone-size: ${ROOM_ANALYSIS_ADD_MIN_ZONE:medium}       # free floor zone needed to add a second piece (small|medium|large)
+  verify:
+    enabled: ${ROOM_ANALYSIS_VERIFY_ENABLED:true}
+
+# The text the image model gets on the FAST path is assembled in code (preset prompt + preservation phrases + measured
+# layout); false = the previous static "redesign this room... preset: slug" text.
+image-prompt:
+  deterministic:
+    enabled: ${IMAGE_PROMPT_DETERMINISTIC:true}
+
+# ===== Image Generation Tool =====
+# Base (Эконом/manual/RELAX) credit costs per resolution - Fast doubles these
+# (ImageGenerationTool.calculateCost), premium presets multiply by premium-multiplier (ceil).
+# Recalibrated for the real per-generation AI cost once OpenRouter's pro model
+# (google/gemini-3-pro-image-preview) is used unconditionally at every resolution: ~$0.145/
+# generation flat, no longer resolution-scaled the way the old Google 2.5-flash-image direct
+# path was. Combined with the store's cut on every in-app sale, the previous 1/2/3 base costs
+# went negative-margin on the cheapest tier (Студия subscription, Эконом-1K) - 3/4/5 keeps the
+# worst case (Студия x Эконом-1K) at ~54% margin net of both the AI cost and the store fee.
+design:
+  image-generation:
+    default-resolution: ${IMAGE_DEFAULT_RESOLUTION:1K}
+    default-mode: ${IMAGE_DEFAULT_MODE:Fast}
+    cost:
+      1k: ${IMAGE_COST_1K:3}
+      2k: ${IMAGE_COST_2K:4}
+      4k: ${IMAGE_COST_4K:5}
+      premium-multiplier: ${IMAGE_COST_PREMIUM_MULTIPLIER:1.5}
+      # Added on top of the base cost for the paid manual (Эконом) generation only, NOT for FAST
+      # (which stays base x2): Эконом is operator-fulfilled, so a small flat surcharge (1 CR) covers
+      # the operator's time/tools without dragging FAST up. Эконом = base+1 -> 4/5/6 CR.
+      manual-surcharge: ${IMAGE_COST_MANUAL_SURCHARGE:1}
+
+# ===== AI Rate Limiter (Token Bucket) =====
+# Protects against provider RPM limits (e.g. Google GenAI).
+# When limit is hit, ThrottledAiGateway waits up to 'timeout' for a permit;
+# if still no permit, the task is auto-switched to Relax (batch) mode.
+ai:
+  rate-limiter:
+    enabled: ${AI_RATE_LIMITER_ENABLED:true}
+    limit-for-period: ${AI_RATE_LIMITER_RPM:1000}  # requests per period
+    period: ${AI_RATE_LIMITER_PERIOD:1m}            # refill period
+    timeout: ${AI_RATE_LIMITER_TIMEOUT:30s}          # max wait before RateLimitExhaustedException

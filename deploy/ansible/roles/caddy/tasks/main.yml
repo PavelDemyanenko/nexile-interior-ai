@@ -1,0 +1,10 @@
+---
+- name: Caddyfile
+  ansible.builtin.template:
+    src: Caddyfile.j2
+    dest: /opt/designgen/Caddyfile
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: reload caddy

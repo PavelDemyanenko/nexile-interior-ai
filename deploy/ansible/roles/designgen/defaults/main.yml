@@ -1,0 +1,10 @@
+---
+# How the host authenticates to the private container registry: iam-metadata (a Yandex Cloud VM),
+# control-machine (mint a token with the local `yc` profile) or none (images already present).
+registry_login_mode: iam-metadata
+
+# OpenRouter models. `google/gemini-2.5-flash` was retired on OpenRouter (2026-12-02, every ReAct
+# generation failed with a provider 404), so the reasoning model is an explicit variable now:
+# it must be a live slug that supports tool calling (ReAct function-calls `generateImage`).
+# Check with: curl -s https://openrouter.ai/api/v1/models | jq -r '.data[].id' | grep gemini
+openrouter_reasoning_model: google/gemini-3.5-flash

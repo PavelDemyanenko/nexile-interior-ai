@@ -1,0 +1,8 @@
+---
+- name: restart designgen
+  ansible.builtin.systemd:
+    name: designgen
+    state: restarted
+    daemon_reload: true
+  become: true
+  when: image | length > 0

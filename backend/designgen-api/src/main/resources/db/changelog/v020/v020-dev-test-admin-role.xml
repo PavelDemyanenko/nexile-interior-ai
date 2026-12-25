@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Grants ADMIN to a locally-registered account (registered via /api/v1/auth/register,
+        so it has a real password and can actually log in - unlike the passwordless
+        test-user-1 seed in data-test.xml) so local dev/test environments have an
+        admin-capable account for exercising @PreAuthorize("hasRole('ADMIN')") endpoints
+        (e.g. product CSV import) without a manual DB edit. Same dev/test-only context
+        as data-test.xml.
+    -->
+    <changeSet id="v020-dev-test-admin-role-v2" context="dev,test" author="designgen">
+        <sql>
+            INSERT INTO designgen.user_roles (user_id, role)
+            SELECT user_id, 'ADMIN' FROM designgen.app_user
+            WHERE email = 'admin-import@designgen.local'
+            AND NOT EXISTS (
+                SELECT 1 FROM designgen.user_roles ur
+                WHERE ur.user_id = app_user.user_id AND ur.role = 'ADMIN'
+            );
+        </sql>
+        <rollback>
+            <sql>
+                DELETE FROM designgen.user_roles
+                WHERE role = 'ADMIN'
+                AND user_id = (SELECT user_id FROM designgen.app_user WHERE email = 'admin-import@designgen.local');
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

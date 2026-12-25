@@ -1,0 +1,93 @@
+---
+- name: Static (non-secret) application settings
+  ansible.builtin.template:
+    src: app-static.env.j2
+    dest: /opt/designgen/app-static.env
+    owner: root
+    group: root
+    mode: "0640"
+  become: true
+  notify: restart designgen
+
+- name: docker-compose.yml
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /opt/designgen/docker-compose.yml
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: restart designgen
+
+- name: designgen.service (compose up after secrets and the tunnel)
+  ansible.builtin.template:
+    src: designgen.service.j2
+    dest: /etc/systemd/system/designgen.service
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: restart designgen
+
+- name: Enable the application unit
+  ansible.builtin.systemd:
+    name: designgen
+    enabled: true
+    daemon_reload: true
+  become: true
+
+# cr.yandex is private, so the host has to authenticate before it can pull. How, depends on where it
+# runs (registry_login_mode):
+#   iam-metadata    - a Yandex Cloud VM: an IAM token from its own metadata service (no key on disk)
+#   control-machine - any other host: mint a short-lived IAM token with the local `yc` profile and
+#                     pipe it into `docker login` there (never stored on the host, never printed)
+#   none            - the images are already on the host
+- name: Log in to the Container Registry with the VM's IAM token
+  ansible.builtin.shell: |
+    set -e
+    TOKEN="$(curl -sf -m 10 -H 'Metadata-Flavor: Google' http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token | jq -r .access_token)"
+    echo "$TOKEN" | docker login {{ registry_host.split('/')[0] }} -u iam --password-stdin >/dev/null
+  become: true
+  changed_when: false
+  no_log: true
+  when: image | length > 0 and registry_login_mode == 'iam-metadata'
+
+- name: Mint an IAM token on the control machine
+  ansible.builtin.command: yc iam create-token
+  delegate_to: localhost
+  register: registry_iam_token
+  changed_when: false
+  no_log: true
+  when: image | length > 0 and registry_login_mode == 'control-machine'
+
+- name: Log in to the Container Registry with that token
+  ansible.builtin.shell: "printf '%s' '{{ registry_iam_token.stdout }}' | docker login {{ registry_host.split('/')[0] }} -u iam --password-stdin >/dev/null"
+  become: true
+  changed_when: false
+  no_log: true
+  when: image | length > 0 and registry_login_mode == 'control-machine'
+
+- name: Pull the images
+  ansible.builtin.command:
+    cmd: docker compose -f /opt/designgen/docker-compose.yml pull
+  become: true
+  changed_when: false
+  when: image | length > 0
+
+- name: Start / update the application
+  ansible.builtin.systemd:
+    name: designgen
+    state: restarted
+  become: true
+  when: image | length > 0 and (restart_only | default(false) | bool or true)
+
+- name: Wait for the application to report healthy
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8080/actuator/health
+    status_code: 200
+    return_content: false
+  register: health
+  retries: 40
+  delay: 6
+  until: health.status == 200
+  when: image | length > 0

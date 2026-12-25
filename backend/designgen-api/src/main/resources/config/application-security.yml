@@ -1,0 +1,12 @@
+# ===== Security Configuration =====
+security:
+  enabled: ${SECURITY_ENABLED:true}
+  jwt:
+    # RS256 asymmetric keys - private key for signing, public key exposed via JWKS
+    # In production: load from files (mounted from Lockbox via EnvironmentPostProcessor)
+    # In development: ephemeral key pair generated if no files specified
+    private-key-file: ${JWT_PRIVATE_KEY_FILE:}
+    public-key-file: ${JWT_PUBLIC_KEY_FILE:}
+    key-id: ${JWT_KEY_ID:designgen-rsa-key-1}
+    access-token-expiration: ${JWT_ACCESS_TOKEN_EXPIRATION:3600}
+    refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:604800}

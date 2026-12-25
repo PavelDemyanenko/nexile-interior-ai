@@ -1,0 +1,105 @@
+# Managed by Ansible - first line of defence in front of the app (no API Gateway in this deployment).
+{
+	# Bind to this host's own address only: 127.0.0.2:443 belongs to the OpenRouter tunnel. On Yandex
+	# Cloud that is the VM's private address (the public IP is NATed to it); on a host whose public IP
+	# sits on the interface (FirstVDS) it is that public IP. Set by caddy_bind_ip in the inventory.
+	default_bind {{ caddy_bind_ip | default(vm_private_ip) }}
+	servers {
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+{# api_domain: an optional own hostname for the same API (A record -> this VM); Caddy gets its certificate itself. #}
+{{ public_host }}{% if (api_domain | default('')) != '' %}, {{ api_domain }}{% endif %} {
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	# The webhook secret is part of the URL: keep those requests out of the access log.
+	log_skip /api/v1/internal/*
+	log {
+		output stdout
+		format console
+	}
+
+	# Only the health probe is public; everything else under /actuator stays inside.
+	@health path /actuator/health /actuator/health/*
+	handle @health {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /actuator/* {
+		respond 404
+	}
+
+	# Server-to-server webhooks: exactly these two paths, nothing else under /internal.
+	@webhooks path_regexp ^/api/v1/internal/(payment|batch)-callback/[^/]+$
+	handle @webhooks {
+		request_body {
+			max_size 256KB
+		}
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+	handle /api/v1/internal/* {
+		respond 404
+	}
+
+	# Photo upload: the user-facing route (original room photo).
+	handle /api/v1/uploads* {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
+	# Operator result upload: same large-body need as /uploads above, same limit - this was
+	# missing and fell through to the 512KB catch-all below, so completing a manual task with
+	# any real finished-design photo attached failed at this proxy with a 413 before Spring Boot
+	# (and its CORS filter) ever saw the request, surfacing in the browser as an opaque CORS error.
+	# A plain `handle /api/.../*/complete` path argument here got silently dropped by `caddy
+	# adapt` (confirmed: present in this file, absent from the adapted JSON, no warning) - a named
+	# path_regexp matcher, same style as @webhooks above, avoids whatever that was.
+	@manual-task-complete path_regexp ^/api/v1/admin/manual-tasks/[^/]+/complete$
+	handle @manual-task-complete {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
+	# Everything else: small bodies. WebSocket upgrades (/ws/progress) pass straight through.
+	handle {
+		request_body {
+			max_size 512KB
+		}
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Forwarded-For {remote_host}
+			flush_interval -1
+		}
+	}
+}
+
+{% if (api_domain | default('')) != '' %}
+# The www variant of the API hostname (the registrar auto-creates that record) - redirect to the canonical name.
+www.{{ api_domain }} {
+	redir https://{{ api_domain }}{uri} permanent
+}
+{% endif %}
+
+# Optional static-site drop-ins (one Caddy block per domain). An empty glob is fine: environments
+# without extra sites get nothing here.
+import /etc/caddy/sites-enabled/*.caddy

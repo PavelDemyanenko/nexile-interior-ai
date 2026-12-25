@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        In-app account deletion (app-store requirement: an app with user accounts must
+        offer in-app deletion, not email-only). deletion_requested_at marks the moment the user asked
+        for deletion - the account is deactivated and every session ended immediately, but the row
+        itself (and the user's generations/photos) is only anonymized/removed by a nightly job once
+        the privacy policy's promised window has passed (see PrivacyPolicyScreen.kt section 5: "не
+        более 30 дней после удаления учётной записи"). anonymized_at marks that the nightly job has
+        already processed this account, so it isn't picked up again.
+    -->
+    <changeSet id="v033-account-deletion" author="designgen">
+        <sql>
+            ALTER TABLE designgen.app_user
+            ADD COLUMN IF NOT EXISTS deletion_requested_at TIMESTAMP;
+            ALTER TABLE designgen.app_user
+            ADD COLUMN IF NOT EXISTS anonymized_at TIMESTAMP;
+        </sql>
+        <rollback>
+            ALTER TABLE designgen.app_user DROP COLUMN IF EXISTS deletion_requested_at;
+            ALTER TABLE designgen.app_user DROP COLUMN IF EXISTS anonymized_at;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

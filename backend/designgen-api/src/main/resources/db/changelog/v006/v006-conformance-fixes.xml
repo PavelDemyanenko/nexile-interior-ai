@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v006-preset-premium" author="designgen">
+        <sql>
+            ALTER TABLE designgen.design_preset
+            ADD COLUMN IF NOT EXISTS premium BOOLEAN NOT NULL DEFAULT false;
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE designgen.design_preset DROP COLUMN IF EXISTS premium;
+            </sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v006-task-resolution-mode" author="designgen">
+        <sql>
+            ALTER TABLE designgen.design_task
+            ADD COLUMN IF NOT EXISTS resolution VARCHAR(10);
+            ALTER TABLE designgen.design_task
+            ADD COLUMN IF NOT EXISTS mode VARCHAR(10);
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE designgen.design_task DROP COLUMN IF EXISTS resolution;
+                ALTER TABLE designgen.design_task DROP COLUMN IF EXISTS mode;
+            </sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v006-subscription-fast-generations" author="designgen">
+        <sql>
+            ALTER TABLE designgen.subscription
+            ADD COLUMN IF NOT EXISTS fast_generations_used_this_month INT NOT NULL DEFAULT 0;
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE designgen.subscription DROP COLUMN IF EXISTS fast_generations_used_this_month;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

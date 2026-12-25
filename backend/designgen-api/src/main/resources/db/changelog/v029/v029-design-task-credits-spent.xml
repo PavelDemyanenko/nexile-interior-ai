@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Adds design_task.credits_spent, used by the new paid operator-fulfilled manual
+        generation (ManualGenerationService.claimPaidManualGeneration) both to record what was
+        actually charged and, since a manual task otherwise carries no free/paid flag, as the
+        discriminator rejectManualTask uses to decide whether to refund credits (paid) or restore
+        the one-time free-generation claim (free, credits_spent left null).
+    -->
+    <changeSet id="v029-design-task-credits-spent" author="designgen">
+        <addColumn tableName="design_task" schemaName="designgen">
+            <column name="credits_spent" type="INTEGER"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="design_task" schemaName="designgen" columnName="credits_spent"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

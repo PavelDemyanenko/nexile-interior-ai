@@ -1,0 +1,24 @@
+# Метрики самого приложения (Micrometer -> /actuator/prometheus).
+# postgres/redis/minio здесь раньше скрейпились как "приложения", но они не отдают метрики Prometheus
+# на этих портах (цели всегда были down) - для них нужны отдельные exporter-ы, если понадобятся.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'designgen-monitor'
+
+scrape_configs:
+  # API в docker compose (имя сервиса в сети designgen-network)
+  - job_name: 'designgen-api'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['designgen-api:8080']
+        labels:
+          application: 'designgen-api'
+          environment: 'local'
+
+  # API, запущенное на хосте (./scripts/run-local.sh): раскомментируйте и остановите контейнерный вариант
+  # - job_name: 'designgen-api-host'
+  #   metrics_path: '/actuator/prometheus'
+  #   static_configs:
+  #     - targets: ['host.docker.internal:8080']

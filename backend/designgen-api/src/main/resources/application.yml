@@ -1,0 +1,95 @@
+spring:
+  application:
+    name: design-generator
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  autoconfigure:
+    # ProductEmbeddingConfig hand-builds the EmbeddingModel/PgVectorStore beans (Hybrid RAG
+    # product matching) the same way ChatModelConfig hand-builds GoogleGenAiChatModel - but
+    # merely having spring-ai-google-genai-embedding on the classpath satisfies these two
+    # autoconfiguration classes' @ConditionalOnClass regardless of ProductEmbeddingConfig's own
+    # @ConditionalOnProperty gate, and they fail hard at startup (no Vertex AI project-id
+    # configured, since this app only ever uses the API-key/AI-Studio auth mode) - confirmed
+    # live. GoogleGenAiChatAutoConfiguration (chat, not embedding) is left alone - it was already
+    # transitively on the classpath via spring-ai-starter-model-google-genai before this feature
+    # existed and never caused a problem.
+    exclude:
+      - org.springframework.ai.model.google.genai.autoconfigure.embedding.GoogleGenAiEmbeddingConnectionAutoConfiguration
+      - org.springframework.ai.model.google.genai.autoconfigure.embedding.GoogleGenAiTextEmbeddingAutoConfiguration
+  jackson:
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  config:
+    import:
+      - optional:config/application-security.yml
+      - optional:config/application-management.yml
+      - optional:config/application-queue.yml
+      - optional:config/application-storage.yml
+      - optional:config/application-llm.yml
+      - optional:config/application-redis.yml
+      - optional:config/application-resilience.yml
+      - optional:config/application-yandex-cloud.yml
+      - optional:config/application-email.yml
+      - optional:config/application-push.yml
+      - optional:config/application-billing.yml
+      - optional:config/application-product-embeddings.yml
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    com.designgen: INFO
+    org.springframework: WARN
+    org.hibernate: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+design:
+  task:
+    max-retries: 3
+    timeout: 300
+    queue: design.queue
+    relax-queue: design.relax-queue
+  react:
+    max-iterations: ${REACT_MAX_ITERATIONS:10}
+  langgraph4j:
+    checkpoint-saver:
+      enabled: ${CHECKPOINT_ENABLED:false}
+      host: ${CHECKPOINT_HOST:localhost}
+      port: ${CHECKPOINT_PORT:5432}
+      database: ${CHECKPOINT_DATABASE:design_gen}
+      username: ${CHECKPOINT_USERNAME:design}
+      password: ${CHECKPOINT_PASSWORD:design123}
+      drop-tables: ${CHECKPOINT_DROP_TABLES:false}
+
+billing:
+  retry:
+    max-attempts: ${BILLING_RETRY_MAX_ATTEMPTS:3}
+    delay-ms: ${BILLING_RETRY_DELAY_MS:50}
+    multiplier: ${BILLING_RETRY_MULTIPLIER:2.0}
+  credits:
+    starter-balance: ${BILLING_STARTER_BALANCE:0}
+
+commerce:
+  # Phase 2 feature (native cart/checkout). Phase 1 ships the email lead-gen
+  # flow only - keep this false unless SHOPPING_CART_ENABLED is explicitly set,
+  # mirroring the mobile client's FeatureFlags.SHOPPING_CART_ENABLED.
+  # Known client-side bugs to fix before enabling (see FeatureFlags.kt for details):
+  # CartScreen hardcodes a "mock-task-id" instead of the real task, and
+  # CheckoutScreen shows payment success without waiting for the real result.
+  shopping-cart-enabled: ${SHOPPING_CART_ENABLED:false}
+
+manual:
+  free-generation:
+    # Gates new claims only (ManualGenerationController) - the operator queue
+    # (ManualTaskAdminController) is ADMIN-only and always reachable regardless,
+    # so pausing new claims never strands already-accepted requests.
+    enabled: ${MANUAL_FREE_GENERATION_ENABLED:false}
+    # Abuse brakes (FreeGenerationLimiter): all users together per UTC day (0 = unlimited), and one claim
+    # per app installation (X-Device-Id header).
+    daily-cap: ${FREE_MANUAL_DAILY_CAP:20}
+    per-device: ${FREE_MANUAL_PER_DEVICE:true}

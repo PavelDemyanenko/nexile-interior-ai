@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- design_generation (user gallery) -->
+    <changeSet id="v002-design-generation" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.design_generation (
+                id BIGSERIAL PRIMARY KEY,
+                generation_id VARCHAR(36) NOT NULL UNIQUE,
+                user_id VARCHAR(36) NOT NULL,
+                task_id VARCHAR(36),
+                preset_slug VARCHAR(100),
+                image_path VARCHAR(500) NOT NULL,
+                thumbnail_path VARCHAR(500),
+                design_prompt TEXT,
+                negative_prompt TEXT,
+                style VARCHAR(50),
+                mood VARCHAR(50),
+                room_type VARCHAR(50),
+                description TEXT,
+                credits_spent INT NOT NULL DEFAULT 0,
+                quality_score DOUBLE PRECISION,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_design_generation_user_id
+                ON designgen.design_generation (user_id);
+            CREATE INDEX IF NOT EXISTS idx_design_generation_created_at
+                ON designgen.design_generation (created_at DESC);
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.design_generation CASCADE;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

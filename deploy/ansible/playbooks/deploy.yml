@@ -1,0 +1,16 @@
+---
+# Rolls out an image: the tag is the git commit it was built from, and it is REQUIRED (no floating tags).
+#   ./ansible.sh -i inventory/test playbooks/deploy.yml -e image=cr.yandex/<registry>/designgen:<git-hash>
+# Roll back = run again with the previous commit's image.
+- name: Deploy the application
+  hosts: app
+  pre_tasks:
+    - name: An explicit image is required
+      ansible.builtin.assert:
+        that:
+          - image is defined
+          - image | length > 0
+          - not image.endswith(':latest')
+        fail_msg: "pass -e image=cr.yandex/<registry>/designgen:<git-hash> (no ':latest')"
+  roles:
+    - designgen

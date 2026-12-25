@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        One row per payment-provider invoice, keyed uniquely on invoice_id. The unique constraint is
+        the actual idempotency guard against double-crediting: the client-triggered confirm
+        endpoint and the async server-notification webhook can both race to process the same
+        invoice, so whichever inserts first wins and the other becomes a no-op (see
+        PurchaseService.reserve()).
+    -->
+    <changeSet id="v026-rustore-purchases" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.rustore_purchase (
+                id BIGSERIAL PRIMARY KEY,
+                invoice_id VARCHAR(64) NOT NULL,
+                purchase_id VARCHAR(64),
+                order_id VARCHAR(64),
+                user_id VARCHAR(64) NOT NULL,
+                product_id VARCHAR(64) NOT NULL,
+                product_type VARCHAR(20) NOT NULL,
+                credits_granted INT,
+                plan VARCHAR(20),
+                status VARCHAR(20) NOT NULL,
+                sandbox BOOLEAN NOT NULL DEFAULT FALSE,
+                created_at TIMESTAMP NOT NULL DEFAULT now(),
+                processed_at TIMESTAMP,
+                CONSTRAINT uq_rustore_purchase_invoice_id UNIQUE (invoice_id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_rustore_purchase_user_id ON designgen.rustore_purchase (user_id);
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.rustore_purchase;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

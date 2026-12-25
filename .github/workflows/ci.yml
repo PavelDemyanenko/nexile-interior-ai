@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend build + tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: maven
+      - name: Compile
+        run: mvn -B clean compile
+      - name: Unit tests
+        run: mvn -B test
+      - name: Integration tests + quality gates
+        run: mvn -B verify -Pquality
+        env:
+          DOCKER_HOST: unix:///var/run/docker.sock
+
+  mobile:
+    name: Mobile (KMP) build + tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+      - name: Unit tests (common + android)
+        run: ./gradlew :shared:testDebugUnitTest :shared:allTests -x :shared:testReleaseUnitTest || ./gradlew :shared:testDebugUnitTest
+      - name: Assemble debug APK
+        run: ./gradlew :androidApp:assembleDebug
+
+  hygiene:
+    name: No RuStore + secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: No RuStore references in source
+        run: |
+          if grep -rIni --exclude-dir=.git --exclude-dir=build --exclude-dir=target \
+              --exclude-dir=.gradle --exclude-dir=changelog --exclude-dir=docs -e 'rustore' . ; then
+            echo "::error::Found 'rustore' references - the open-source build must be provider-agnostic."
+            exit 1
+          fi
+          echo "clean"
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

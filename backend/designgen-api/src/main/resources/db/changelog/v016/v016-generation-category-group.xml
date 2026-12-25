@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v016-generation-category-group" author="designgen">
+        <sql>
+            ALTER TABLE designgen.design_generation
+            ADD COLUMN IF NOT EXISTS category_group VARCHAR(50);
+
+            -- Backfill via preset_slug where it points at a known preset.
+            UPDATE designgen.design_generation dg
+            SET category_group = dp.category_group
+            FROM designgen.design_preset dp
+            WHERE dg.preset_slug = dp.slug
+              AND dg.category_group IS NULL
+              AND dg.preset_slug IS NOT NULL;
+
+            -- Backfill remaining rows (no preset_slug, e.g. generated before it was
+            -- captured) via style text, but only where every active preset sharing
+            -- that style agrees on one category_group - otherwise leave NULL rather
+            -- than guess.
+            UPDATE designgen.design_generation dg
+            SET category_group = sub.category_group
+            FROM (
+                SELECT style, MIN(category_group) AS category_group
+                FROM designgen.design_preset
+                WHERE category_group IS NOT NULL AND active = true
+                GROUP BY style
+                HAVING COUNT(DISTINCT category_group) = 1
+            ) sub
+            WHERE dg.style = sub.style
+              AND dg.category_group IS NULL;
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE designgen.design_generation DROP COLUMN IF EXISTS category_group;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- chat_memory (fixed: JSONB metadata + created_at) -->
+    <changeSet id="v001-chat-memory" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.chat_memory (
+                id BIGSERIAL PRIMARY KEY,
+                conversation_id VARCHAR(255) NOT NULL,
+                message_type VARCHAR(50) NOT NULL,
+                content TEXT,
+                metadata JSONB,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_chat_memory_conversation_id
+                ON designgen.chat_memory (conversation_id);
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.chat_memory CASCADE;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

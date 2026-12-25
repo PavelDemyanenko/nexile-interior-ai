@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        "Новости и акции" preference (opt-in marketing/promo emails) - the counterpart to
+        email_notifications_enabled (v023), which gates the transactional design-completed email.
+        DEFAULT FALSE: unlike transactional notifications, marketing emails are opt-in, matching
+        the landing profile page's toggle default before this field existed. No send path reads
+        this yet (no marketing-email feature exists in the codebase) - it exists so the preference
+        is captured now and ready once one does.
+    -->
+    <changeSet id="v024-marketing-emails-preference" author="designgen">
+        <sql>
+            ALTER TABLE designgen.app_user
+            ADD COLUMN IF NOT EXISTS marketing_emails_enabled BOOLEAN NOT NULL DEFAULT FALSE;
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE designgen.app_user DROP COLUMN IF EXISTS marketing_emails_enabled;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Live catalog data removed for the open-source release. Synthetic demo presets/products live
+         in catalog/ and are loaded by scripts/seed-demo-data.sh. The changeset id is kept so an
+         already-migrated database treats it as previously executed. -->
+    <changeSet id="v014-seed-color-palettes" author="designgen">
+        <sql>SELECT 1;</sql>
+    </changeSet>
+
+</databaseChangeLog>

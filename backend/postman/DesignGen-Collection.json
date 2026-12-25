@@ -1,0 +1,1467 @@
+{
+  "info": {
+    "name": "DesignGen API",
+    "description": "Design Generator Pro — complete API collection for Newman/Postman",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "taskId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "notificationId",
+      "value": ""
+    },
+    {
+      "key": "generationId",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": "ozon-1003376964-industrial"
+    },
+    {
+      "key": "imagePath",
+      "value": ""
+    },
+    {
+      "key": "batchSecret",
+      "value": "change-me"
+    },
+    {
+      "key": "paymentCallbackSecret",
+      "value": "change-me"
+    },
+    {
+      "key": "presetSlug",
+      "value": "scandinavian-minimal"
+    },
+    {
+      "key": "deviceToken",
+      "value": "test-device-token"
+    },
+    {
+      "key": "categoryGroup",
+      "value": "scandinavian"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) { pm.collectionVariables.set('accessToken', json.accessToken); }",
+                  "if (json.refreshToken) { pm.collectionVariables.set('refreshToken', json.refreshToken); }",
+                  "if (json.userId) { pm.collectionVariables.set('userId', json.userId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"username\": \"testuser\",\n  \"password\": \"Password123!\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) { pm.collectionVariables.set('accessToken', json.accessToken); }",
+                  "if (json.refreshToken) { pm.collectionVariables.set('refreshToken', json.refreshToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Guest Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) { pm.collectionVariables.set('accessToken', json.accessToken); }",
+                  "if (json.userId) { pm.collectionVariables.set('userId', json.userId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/guest"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) { pm.collectionVariables.set('accessToken', json.accessToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/refresh",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/logout",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout All",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/logout-all",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Password Reset Request",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/password-reset",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Password Reset Confirm",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/password-reset/confirm",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resetToken\": \"<token-from-email>\",\n  \"newPassword\": \"NewPassword123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "JWKS",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/jwks"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Design",
+      "item": [
+        {
+          "name": "Generate Design",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.taskId) { pm.collectionVariables.set('taskId', json.taskId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/design/generate",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imagePath\": \"uploads/source.jpg\",\n  \"customPrompt\": \"Modern living room\",\n  \"presetSlug\": \"scandinavian-minimal\",\n  \"resolution\": \"2K\",\n  \"mode\": \"Fast\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Task Status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/design/task/{{taskId}}/status",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get Task Details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/design/task/{{taskId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Generation History",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/design/history",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get Generation",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/design/generation/{{generationId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Delete Generation",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/design/generation/{{generationId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Pricing",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/design/pricing",
+            "header": []
+          }
+        },
+        {
+          "name": "Boost task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/design/task/{{taskId}}/boost",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Free manual generation: eligibility",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/design/generate-free-manual/eligibility",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Free manual generation: create",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/design/generate-free-manual",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imagePath\": \"{{imagePath}}\",\n  \"presetSlug\": \"{{presetSlug}}\",\n  \"customPrompt\": \"\",\n  \"resolution\": \"1K\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.taskId) { pm.collectionVariables.set('taskId', json.taskId); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paid manual generation: create",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/design/generate-manual",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imagePath\": \"{{imagePath}}\",\n  \"presetSlug\": \"{{presetSlug}}\",\n  \"customPrompt\": \"\",\n  \"resolution\": \"1K\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.taskId) { pm.collectionVariables.set('taskId', json.taskId); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List Products (paginated)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products?page=0&size=20"
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Search Products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/search?keyword=sofa"
+          }
+        },
+        {
+          "name": "By Category",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/category/furniture"
+          }
+        },
+        {
+          "name": "By Style",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/style/Scandinavian"
+          }
+        },
+        {
+          "name": "Popular Products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/popular?size=10"
+          }
+        },
+        {
+          "name": "Filter Products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/filter?category=furniture&minPrice=10000&maxPrice=50000"
+          }
+        },
+        {
+          "name": "Send product list by email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/products/send-list",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"taskId\": \"{{taskId}}\",\n  \"email\": \"user@example.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Import products CSV (ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/products/import",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Backfill embeddings (ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/products/backfill-embeddings",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Backfill images (ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/products/backfill-images",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.orderId) { pm.collectionVariables.set('orderId', json.orderId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"taskId\": \"{{taskId}}\",\n  \"items\": [{\"productId\": \"prod-001\", \"productName\": \"Sofa\", \"quantity\": 1, \"price\": 45000}],\n  \"shippingAddress\": \"123 Main St\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Cart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.orderId) { pm.collectionVariables.set('orderId', json.orderId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/orders/cart?taskId={{taskId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Add Item to Cart",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/items",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"prod-001\", \"productName\": \"Sofa\", \"quantity\": 1, \"price\": 45000\n}"
+            }
+          }
+        },
+        {
+          "name": "Remove Item",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/items/1",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Update Item Quantity",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/items/1?quantity=2",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Checkout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/checkout",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "List Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/orders",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get Order",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get Cart by Task",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/orders/task/{{taskId}}/cart",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Update Order Status (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/status?status=PROCESSING",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Pay Order",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}/pay",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Create Order from Task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/orders/from-task/{{taskId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Subscription & Credits",
+      "item": [
+        {
+          "name": "Get Subscription Plan",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/subscription/plan",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Upgrade",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/subscription/upgrade",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"PROFI\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Downgrade",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/subscription/downgrade",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"START\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Usage",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/subscription/usage",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get Credit Balance",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/credits/balance",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Purchase Credits",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/credits/purchase",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 50\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Presets",
+      "item": [
+        {
+          "name": "List Active Presets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/presets"
+          }
+        },
+        {
+          "name": "All Presets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/presets/all"
+          }
+        },
+        {
+          "name": "Get Preset by Slug",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/presets/scandinavian-minimal"
+          }
+        },
+        {
+          "name": "Search Presets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/presets/search?q=minimal"
+          }
+        },
+        {
+          "name": "Presets by Style",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/presets/style/Scandinavian"
+          }
+        },
+        {
+          "name": "Popular Presets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/presets/popular"
+          }
+        },
+        {
+          "name": "Create Preset (ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/presets",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Industrial Loft\",\n  \"slug\": \"industrial-loft\",\n  \"prompt\": \"Industrial loft interior\",\n  \"style\": \"Industrial\",\n  \"roomType\": \"Loft\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Preset categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/presets/categories",
+            "header": []
+          }
+        },
+        {
+          "name": "Presets by category group",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/presets/category/{{categoryGroup}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Presets by mood",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/presets/mood/Cozy",
+            "header": []
+          }
+        },
+        {
+          "name": "Presets by room type",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/presets/room/LivingRoom",
+            "header": []
+          }
+        },
+        {
+          "name": "Update preset (ADMIN)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/presets/{{presetSlug}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Scandinavian minimal\",\n  \"description\": \"...\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete preset (ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/presets/{{presetSlug}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Upload preset images (ADMIN)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/presets/{{presetSlug}}/images",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "hero",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "gallery",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/notifications?page=0&size=20",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Unread Count",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/notifications/unread-count",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Mark as Read",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/read",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Mark All as Read",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/notifications/read-all",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "User",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/users/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/users/me",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Updated\",\n  \"lastName\": \"Name\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register push device",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users/me/devices",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{deviceToken}}\",\n  \"platform\": \"android\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Unregister push device",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/users/me/devices/{{deviceToken}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Delete account",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/users/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Uploads",
+      "item": [
+        {
+          "name": "Upload room photo",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/uploads",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "contentType",
+                  "value": "image/jpeg",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.imagePath) { pm.collectionVariables.set('imagePath', json.imagePath); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get file",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/files/{{imagePath}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Billing",
+      "item": [
+        {
+          "name": "Confirm purchase",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/billing/purchases",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoiceId\": \"invoice-id-from-sdk\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "List pending manual tasks",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/manual-tasks?page=0&size=20",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get pending manual task",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/manual-tasks/{{taskId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Complete manual task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/manual-tasks/{{taskId}}/complete",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "description",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "style",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "mood",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reject manual task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/manual-tasks/{{taskId}}/reject",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"photo is not a room\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Send marketing sample email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/marketing/send-sample",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"subject\": \"\",\n  \"headline\": \"\",\n  \"bodyHtml\": \"\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Internal",
+      "item": [
+        {
+          "name": "Batch Callback",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/internal/batch-callback/{{batchSecret}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchJobName\": \"batch-job-123\",\n  \"state\": \"SUCCEEDED\",\n  \"results\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Payment callback",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/internal/payment-callback/{{paymentCallbackSecret}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Actuator",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/actuator/health"
+          }
+        },
+        {
+          "name": "Info",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/actuator/info"
+          }
+        }
+      ]
+    }
+  ]
+}

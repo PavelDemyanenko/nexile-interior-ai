@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Backs the Hybrid RAG product-matching upgrade (ProductEmbeddingService/
+        ProductMatchingService) - one row per catalog Product, embedding its name/category/
+        style/color/material/description text (Product.toEmbeddingText()) for semantic
+        similarity search, replacing plain SQL category+style+popularity filtering.
+
+        Schema matches what Spring AI's PgVectorStore itself would create via
+        initializeSchema(true) (verified by decompiling spring-ai-pgvector-store:2.0.0's
+        PgVectorStore.afterPropertiesSet()) - id/content/metadata/embedding columns, same
+        types - except this project owns the DDL via Liquibase instead (ProductEmbeddingConfig
+        sets initializeSchema(false)), consistent with hibernate.ddl-auto=validate in prod.
+        Deliberately does NOT create the hstore/uuid-ossp extensions PgVectorStore's own
+        auto-init would (also confirmed by decompiling it): metadata here is `json`, not
+        `hstore`, and every insert always supplies an explicit, deterministic id
+        (ProductEmbeddingService: UUID.nameUUIDFromBytes on the product's productId) rather
+        than relying on a `DEFAULT uuid_generate_v4()` expression - so uuid-ossp is never
+        actually needed.
+
+        Table name deliberately not the Spring AI default "vector_store" - "product_embedding"
+        is self-documenting and won't collide with a future, unrelated vector-store use case.
+        This is NOT the same thing as the pre-existing, currently-dormant VectorDatabase/
+        EmbeddingService interfaces in designgen-infrastructure/.../vector/ (used by CacheTool
+        for image-generation caching) - different concern, not reused here.
+
+        preConditions checks pg_extension (the extension is actually enabled), not
+        pg_available_extensions (only checks it's installable, like the older v002-pgvector.xml
+        migration does) - if `vector` was never actually activated (e.g. a Postgres major
+        version where it's unavailable), this whole migration silently no-ops and every later
+        migration still runs; ProductMatchingService falls back to its existing plain-SQL
+        anchor/context queries whenever the vector store bean/table isn't usable.
+    -->
+    <changeSet id="v030-product-embedding-table" author="designgen">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="t">
+                SELECT EXISTS (
+                    SELECT 1 FROM pg_extension WHERE extname IN ('vector', 'pgvector')
+                );
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.product_embedding (
+                id uuid PRIMARY KEY,
+                content text,
+                metadata json,
+                embedding vector(768)
+            );
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.product_embedding;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,58 @@
+CREATE TABLE product_cache (
+    product_id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    style TEXT,
+    color TEXT,
+    material TEXT,
+    price REAL,
+    image_url TEXT,
+    purchase_url TEXT,
+    in_stock INTEGER DEFAULT 1,
+    cached_at INTEGER NOT NULL,
+    ttl_millis INTEGER NOT NULL
+);
+
+CREATE INDEX product_category_idx ON product_cache(category);
+CREATE INDEX product_style_idx ON product_cache(style);
+
+selectById:
+SELECT * FROM product_cache WHERE product_id = ?;
+
+selectFreshById:
+SELECT * FROM product_cache
+WHERE product_id = ?
+  AND cached_at + ttl_millis > ?;
+
+selectAllFresh:
+SELECT * FROM product_cache
+WHERE cached_at + ttl_millis > ?;
+
+searchByName:
+SELECT * FROM product_cache
+WHERE name LIKE ?
+  AND cached_at + ttl_millis > ?;
+
+selectByCategory:
+SELECT * FROM product_cache
+WHERE category = ?
+  AND cached_at + ttl_millis > ?;
+
+selectByStyle:
+SELECT * FROM product_cache
+WHERE style = ?
+  AND cached_at + ttl_millis > ?;
+
+insertProduct:
+INSERT OR REPLACE INTO product_cache
+(product_id, name, category, style, color, material, price, image_url, purchase_url, in_stock, cached_at, ttl_millis)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteById:
+DELETE FROM product_cache WHERE product_id = ?;
+
+clearExpired:
+DELETE FROM product_cache WHERE cached_at + ttl_millis <= ?;
+
+clearAll:
+DELETE FROM product_cache;

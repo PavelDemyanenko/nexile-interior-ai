@@ -1,0 +1,27 @@
+# ===== Queue Configuration =====
+queue:
+  provider: ${QUEUE_PROVIDER:yandex-mq}
+  # SQS visibility timeout (seconds): how long a message is invisible
+  # after pickup. Must exceed the max processing time so throttled
+  # workers don't cause duplicate deliveries.
+  visibility-timeout: ${QUEUE_VISIBILITY_TIMEOUT:300}
+  producer:
+    enabled: ${QUEUE_PRODUCER_ENABLED:false}
+  consumer:
+    enabled: ${QUEUE_CONSUMER_ENABLED:false}
+    prefetch: 1
+    concurrency: 3
+    max-concurrency: 10
+    poll-interval: ${QUEUE_POLL_INTERVAL:1}
+    batch-size: ${QUEUE_BATCH_SIZE:10}
+
+design:
+  task:
+    queue: ${TASK_QUEUE:designgen-tasks}
+    relax-queue: ${RELAX_QUEUE:designgen-relax-queue}
+  batch:
+    max-requests: ${BATCH_MAX_REQUESTS:50}
+    webhook-url: ${BATCH_WEBHOOK_URL:}
+    webhook-secret: ${BATCH_WEBHOOK_SECRET:}
+    fallback-minutes: ${BATCH_FALLBACK_MINUTES:20}
+    fallback-interval-seconds: ${BATCH_FALLBACK_INTERVAL_SECONDS:300}

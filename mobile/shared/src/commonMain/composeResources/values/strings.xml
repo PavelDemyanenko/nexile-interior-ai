@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<resources>
+    <!-- App / brand -->
+    <string name="app_name">Interior AI</string>
+    <string name="brand">Interior AI</string>
+
+    <!-- Common -->
+    <string name="back">Назад</string>
+    <string name="retry">Повторить</string>
+    <string name="cancel">Отмена</string>
+    <string name="loading">Загрузка...</string>
+    <string name="error_generic">Что-то пошло не так</string>
+    <string name="no_connection">Нет соединения. Проверьте интернет и попробуйте снова</string>
+    <string name="no_data">Нет данных</string>
+    <string name="nothing_found">Ничего не найдено</string>
+
+    <!-- Tabs -->
+    <string name="tab_home">Главная</string>
+    <string name="tab_studio">Студия</string>
+    <string name="tab_gallery">Галерея</string>
+    <string name="tab_profile">Профиль</string>
+
+    <!-- Splash -->
+    <string name="splash_tagline">Дизайн интерьера за 5 секунд</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_next">Далее</string>
+    <string name="onboarding_start">Начать</string>
+    <string name="onboarding_1_title">Сфотографируйте комнату</string>
+    <string name="onboarding_1_desc">Сделайте снимок — ИИ распознает тип помещения</string>
+    <string name="onboarding_2_title">Выберите стиль</string>
+    <string name="onboarding_2_desc">Скандинави, лофт, минимализм и другие</string>
+    <string name="onboarding_3_title">Воплотите в жизнь</string>
+    <string name="onboarding_3_desc">Закажите мебель из дизайна в один клик</string>
+
+    <!-- Auth -->
+    <string name="auth_login">Войти</string>
+    <string name="auth_signup">Регистрация</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Пароль</string>
+    <string name="auth_name">Имя</string>
+    <string name="auth_username">Логин</string>
+    <string name="auth_continue_guest">Продолжить как гость</string>
+    <string name="auth_reset_password">Сбросить пароль</string>
+    <string name="auth_forgot_password">Забыли пароль?</string>
+    <string name="auth_invalid_email">Неверный email</string>
+    <string name="auth_invalid_password">Пароль должен быть не менее 6 символов</string>
+    <string name="auth_login_failed">Неверный email или пароль</string>
+
+    <!-- Home -->
+    <string name="home_title">Главная</string>
+    <string name="home_new_design">+ Новый дизайн</string>
+    <string name="home_recent">Мои последние дизайны</string>
+    <string name="home_popular_styles">Популярные стили</string>
+    <string name="home_empty_title">Ваши дизайны появятся здесь. Начните первый проект!</string>
+    <string name="home_empty_cta">Создать первый дизайн</string>
+
+    <!-- Presets -->
+    <string name="presets_title">Какой интерьер вам близок?</string>
+    <string name="presets_search_hint">Опишите стиль или введите название</string>
+    <string name="presets_select">Выбрать стиль</string>
+    <string name="presets_empty">Стиль не найден. Попробуйте другое описание</string>
+    <string name="presets_filter_all">Все</string>
+    <string name="presets_filter_popular">Популярные</string>
+
+    <!-- Photo upload -->
+    <string name="photo_title">Загрузите фото</string>
+    <string name="photo_hint">Снимайте при дневном свете. Чем лучше фото, тем точнее результат</string>
+    <string name="photo_camera">Снять</string>
+    <string name="photo_gallery">Из галереи</string>
+    <string name="photo_generate">Сгенерировать (1 CR)</string>
+
+    <!-- Processing -->
+    <string name="processing_title">Генерация...</string>
+    <string name="processing_fast_hint">~4 сек осталось</string>
+    <string name="processing_relax_hint">Дизайн создаётся в фоне. Уведомление через ~10 минут</string>
+    <string name="processing_minimize">Свернуть и ждать</string>
+    <string name="processing_error">Что-то пошло не так. Попробуйте другое фото — мы вернём кредиты</string>
+
+    <!-- Result -->
+    <string name="result_download_hd">Скачать HD</string>
+    <string name="result_buy_all">Купить всё</string>
+    <string name="result_inspired">Вдохновились? Воплотите этот дизайн</string>
+    <string name="result_products_loading">Подбираем товары...</string>
+    <string name="result_products_empty">Товары не найдены</string>
+    <string name="result_furniture_estimate">Мебель от</string>
+
+    <!-- Gallery -->
+    <string name="gallery_title">Мои дизайны</string>
+    <string name="gallery_empty_title">У вас пока нет дизайнов</string>
+    <string name="gallery_empty_cta">Создать первый</string>
+    <string name="gallery_share">Поделиться</string>
+    <string name="gallery_download_hd">Скачать HD</string>
+    <string name="gallery_delete">Удалить</string>
+    <string name="gallery_delete_confirm_title">Удалить дизайн?</string>
+    <string name="gallery_delete_confirm_msg">Это действие нельзя отменить</string>
+
+    <!-- Cart -->
+    <string name="cart_title">Корзина</string>
+    <string name="cart_empty_title">Ваша корзина ждёт товары. Посмотрите наши дизайны</string>
+    <string name="cart_empty_cta">К дизайнам</string>
+    <string name="cart_checkout">Перейти к оформлению</string>
+    <string name="cart_total">Итого</string>
+    <string name="cart_remove_confirm_title">Удалить товар?</string>
+    <string name="cart_remove_confirm_msg">Товар будет удалён из корзины</string>
+    <string name="cart_remove">Удалить</string>
+
+    <!-- Checkout -->
+    <string name="checkout_title">Оформление заказа</string>
+    <string name="checkout_address">Адрес доставки</string>
+    <string name="checkout_payment_method">Способ оплаты</string>
+    <string name="checkout_pay_card">Банковская карта</string>
+    <string name="checkout_pay_apple">Apple Pay</string>
+    <string name="checkout_pay_crypto">Crypto</string>
+    <string name="checkout_confirm">Подтвердить и оплатить</string>
+    <string name="checkout_back_to_cart">Назад в корзину</string>
+
+    <!-- Payment -->
+    <string name="payment_processing">Обработка платежа...</string>
+
+    <!-- Order confirmed -->
+    <string name="order_confirmed_title">Заказ подтверждён!</string>
+    <string name="order_confirmed_subtitle">Спасибо за покупку</string>
+    <string name="order_create_another">Создать другой дизайн</string>
+    <string name="order_view">Посмотреть заказ</string>
+    <string name="order_history_title">История заказов</string>
+    <string name="order_history_empty">У вас пока нет заказов</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Профиль</string>
+    <string name="profile_my_designs">Мои дизайны</string>
+    <string name="profile_tariffs">Тариф и кредиты</string>
+    <string name="profile_notifications">Уведомления</string>
+    <string name="profile_help">Помощь</string>
+    <string name="profile_about">О сервисе</string>
+    <string name="profile_logout">Выйти</string>
+    <string name="profile_juridical">Юридическая информация</string>
+    <string name="profile_howto">Как пользоваться</string>
+
+    <!-- Subscriptions -->
+    <string name="subs_title">Тарифы и кредиты</string>
+    <string name="subs_balance">Баланс</string>
+    <string name="subs_top_up">Пополнить</string>
+    <string name="subs_plan_start">Start</string>
+    <string name="subs_plan_profi">Pro</string>
+    <string name="subs_plan_studio">Studio</string>
+    <string name="subs_current">Текущий</string>
+    <string name="subs_choose">Выбрать</string>
+    <string name="subs_credit_packages">Пакеты кредитов</string>
+
+    <!-- Notifications -->
+    <string name="notifications_title">Уведомления</string>
+    <string name="notifications_mark_all">Прочитать все</string>
+
+    <!-- Errors / system -->
+    <string name="error_not_found">Страница не найдена</string>
+    <string name="error_go_home">На главную</string>
+    <string name="update_available">Доступно обновление</string>
+    <string name="update_update">Обновить</string>
+</resources>

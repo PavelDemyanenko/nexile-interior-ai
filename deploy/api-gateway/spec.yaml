@@ -1,0 +1,134 @@
+openapi: 3.0.3
+info:
+  title: DesignGen API
+  version: "1.0"
+  description: |
+    DesignGen API Gateway specification for Yandex Cloud API Gateway.
+    JWT validation is performed at the edge using RS256 public keys
+    fetched from the DesignGen JWKS endpoint.
+servers:
+  - url: https://${API_DOMAIN:api.designgen.cloud}
+    description: Production API Gateway
+
+x-yc-apigateway:
+  variables:
+    container_id:
+      default: ""
+      description: Serverless Container ID for DesignGen API
+    service_account_id:
+      default: ""
+      description: Service Account ID for container invocation
+
+paths:
+  /api/v1/auth/{proxy+}:
+    x-yc-apigateway-any-method:
+      summary: Auth endpoints (public, no JWT required)
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: ${container_id}
+        service_account_id: ${service_account_id}
+      parameters:
+        - explode: false
+          in: path
+          name: proxy
+          required: false
+          schema:
+            type: string
+
+  # Server-to-server webhooks (payment-provider notifications, AI batch callback): the caller cannot
+  # present a user JWT, so these bypass the JWT authorizer. Each is protected by a secret in the
+  # path (constant-time compared in the controller); the body is never trusted - the processor
+  # re-verifies the invoice against the provider's own API.
+  /api/v1/internal/payment-callback/{secret}:
+    post:
+      summary: Payment provider server notifications (secret-protected, no JWT)
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: ${container_id}
+        service_account_id: ${service_account_id}
+      parameters:
+        - explode: false
+          in: path
+          name: secret
+          required: true
+          schema:
+            type: string
+
+  /api/v1/internal/batch-callback/{secret}:
+    post:
+      summary: AI batch completion callback (secret-protected, no JWT)
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: ${container_id}
+        service_account_id: ${service_account_id}
+      parameters:
+        - explode: false
+          in: path
+          name: secret
+          required: true
+          schema:
+            type: string
+
+  /actuator/health/{proxy+}:
+    x-yc-apigateway-any-method:
+      summary: Health check endpoints (public)
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: ${container_id}
+        service_account_id: ${service_account_id}
+      parameters:
+        - explode: false
+          in: path
+          name: proxy
+          required: false
+          schema:
+            type: string
+
+  /actuator/info:
+    get:
+      summary: Application info (public)
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: ${container_id}
+        service_account_id: ${service_account_id}
+
+  /{proxy+}:
+    x-yc-apigateway-any-method:
+      summary: All other endpoints (JWT required)
+      security:
+        - jwtAuthorizer: []
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: ${container_id}
+        service_account_id: ${service_account_id}
+      parameters:
+        - explode: false
+          in: path
+          name: proxy
+          required: false
+          schema:
+            type: string
+
+components:
+  securitySchemes:
+    jwtAuthorizer:
+      type: openIdConnect
+      openIdConnectUrl: https://${API_DOMAIN:api.designgen.cloud}/api/v1/auth/jwks
+      x-yc-apigateway-authorizer:
+        type: jwt
+        jwksUri: https://${API_DOMAIN:api.designgen.cloud}/api/v1/auth/jwks
+        identitySource:
+          in: header
+          name: Authorization
+          prefix: "Bearer "
+        issuers:
+          - designgen
+        audiences:
+          - designgen
+        requiredClaims:
+          - sub
+          - email
+          - roles
+        authorizer_result_ttl_in_seconds: 300
+        authorizer_result_caching_mode: path
+        jwkTtlInSeconds: 3600

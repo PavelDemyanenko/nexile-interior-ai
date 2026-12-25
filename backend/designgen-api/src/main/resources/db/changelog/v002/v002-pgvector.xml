@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- pgvector extension (skip if not available) -->
+    <changeSet id="v002-pgvector" author="designgen">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="t">
+                SELECT EXISTS (
+                    SELECT 1 FROM pg_available_extensions WHERE name = 'vector'
+                ) AND NOT EXISTS (
+                    -- Yandex Managed PostgreSQL enables it under the name 'pgvector' (via the API, not SQL)
+                    SELECT 1 FROM pg_extension WHERE extname = 'pgvector'
+                );
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            CREATE EXTENSION IF NOT EXISTS vector;
+        </sql>
+        <rollback>
+            DROP EXTENSION IF EXISTS vector;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

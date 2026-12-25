@@ -1,0 +1,70 @@
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: designgen
+        format_sql: false
+        show_sql: false
+  liquibase:
+    enabled: false
+
+  cache:
+    type: simple
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+queue:
+  provider: mock
+  producer:
+    enabled: false
+  consumer:
+    enabled: false
+
+storage:
+  provider: s3
+  auth-mode: static-key
+  endpoint: http://localhost:4566
+  access-key: test-key
+  secret-key: test-secret
+  bucket: designs
+  region: us-east-1
+
+llm:
+  provider: mock
+
+security:
+  enabled: false
+
+commerce:
+  # Phase 2 feature, disabled by default (see OrderController) - the existing
+  # cart/checkout integration tests need it on to exercise that code at all.
+  shopping-cart-enabled: true
+
+design:
+  batch:
+    webhook-secret: test-secret-key
+  langgraph4j:
+    checkpoint-saver:
+      enabled: true
+      drop-tables: false
+
+logging:
+  level:
+    com.designgen: DEBUG
+    org.springframework: WARN
+    org.testcontainers: INFO
+    com.github.dockerjava: WARN
+
+api:
+  rate-limiter:
+    enabled: false

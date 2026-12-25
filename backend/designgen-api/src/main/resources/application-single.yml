@@ -1,0 +1,38 @@
+# Single-process deployment: the HTTP API and the queue consumer run in ONE JVM (one replica).
+# Use together with the api profile, e.g. SPRING_PROFILES_ACTIVE=yc-prod,api,single - profiles listed
+# later win, so this file re-enables the consumer that application-api.yml turns off.
+#
+# Nothing else changes: the same jar still runs split (profiles `api` and `worker` on separate
+# hosts) when generation load outgrows one machine.
+spring:
+  main:
+    web-application-type: servlet
+
+server:
+  port: 8080
+
+design:
+  role: single
+  concurrency: 4
+
+queue:
+  producer:
+    enabled: true
+  consumer:
+    enabled: true
+    prefetch: 1
+    concurrency: 3
+    max-concurrency: 10
+  relax:
+    # RELAX (Google Batch) was replaced by operator-fulfilled manual generation: no relax queue exists in
+    # this deployment, so its consumer and the batch fallback scheduler stay off and mode=Relax is rejected.
+    enabled: false
+
+worker:
+  batch-size: 1
+  processing-timeout: 300
+  retry:
+    max-attempts: 3
+    initial-delay: 1000
+    max-delay: 10000
+    multiplier: 2.0

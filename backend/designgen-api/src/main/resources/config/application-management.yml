@@ -1,0 +1,37 @@
+# ===== Management Configuration =====
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env,configprops,loggers,prometheus,beans,mappings
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: when-authorized
+      probes:
+        enabled: true
+    metrics:
+      access: read-only
+    prometheus:
+      access: read-only
+    beans:
+      access: read-only
+    mappings:
+      access: read-only
+    env:
+      access: read-only
+    configprops:
+      access: read-only
+    loggers:
+      access: read-only
+  metrics:
+    distribution:
+      # без бакетов гистограммы histogram_quantile (p95 в Grafana) не работает
+      percentiles-histogram:
+        http.server.requests: true
+    tags:
+      application: ${spring.application.name}
+      environment: ${spring.profiles.active}
+  info:
+    env:
+      enabled: true

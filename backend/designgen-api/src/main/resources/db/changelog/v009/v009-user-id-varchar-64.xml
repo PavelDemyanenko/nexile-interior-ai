@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v009-user-id-varchar-64" author="designgen">
+        <sql splitStatements="false">
+            DO $$
+            BEGIN
+                ALTER TABLE designgen.app_user ALTER COLUMN user_id TYPE VARCHAR(64);
+                ALTER TABLE designgen.user_roles ALTER COLUMN user_id TYPE VARCHAR(64);
+                ALTER TABLE designgen.design_task ALTER COLUMN user_id TYPE VARCHAR(64);
+                ALTER TABLE designgen.customer_order ALTER COLUMN user_id TYPE VARCHAR(64);
+
+                IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='designgen' AND table_name='design_generation') THEN
+                    ALTER TABLE designgen.design_generation ALTER COLUMN user_id TYPE VARCHAR(64);
+                END IF;
+
+                IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='designgen' AND table_name='credit_account') THEN
+                    ALTER TABLE designgen.credit_account ALTER COLUMN user_id TYPE VARCHAR(64);
+                END IF;
+
+                IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='designgen' AND table_name='credit_transaction') THEN
+                    ALTER TABLE designgen.credit_transaction ALTER COLUMN user_id TYPE VARCHAR(64);
+                END IF;
+
+                IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='designgen' AND table_name='subscription') THEN
+                    ALTER TABLE designgen.subscription ALTER COLUMN user_id TYPE VARCHAR(64);
+                END IF;
+
+                IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='designgen' AND table_name='refresh_token') THEN
+                    ALTER TABLE designgen.refresh_token ALTER COLUMN user_id TYPE VARCHAR(64);
+                END IF;
+
+                IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='designgen' AND table_name='app_notification') THEN
+                    ALTER TABLE designgen.app_notification ALTER COLUMN user_id TYPE VARCHAR(64);
+                END IF;
+            END $$;
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE designgen.app_user ALTER COLUMN user_id TYPE VARCHAR(36);
+                ALTER TABLE designgen.user_roles ALTER COLUMN user_id TYPE VARCHAR(36);
+                ALTER TABLE designgen.design_task ALTER COLUMN user_id TYPE VARCHAR(36);
+                ALTER TABLE designgen.customer_order ALTER COLUMN user_id TYPE VARCHAR(36);
+                ALTER TABLE designgen.design_generation ALTER COLUMN user_id TYPE VARCHAR(36);
+                ALTER TABLE designgen.credit_account ALTER COLUMN user_id TYPE VARCHAR(36);
+                ALTER TABLE designgen.credit_transaction ALTER COLUMN user_id TYPE VARCHAR(36);
+                ALTER TABLE designgen.subscription ALTER COLUMN user_id TYPE VARCHAR(36);
+                ALTER TABLE designgen.refresh_token ALTER COLUMN user_id TYPE VARCHAR(36);
+                ALTER TABLE designgen.app_notification ALTER COLUMN user_id TYPE VARCHAR(36);
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

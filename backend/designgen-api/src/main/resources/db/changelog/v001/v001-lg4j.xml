@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- LG4J checkpoint tables (langgraph4j PostgresSaver) -->
+    <changeSet id="v001-lg4j" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS "LG4JThread" (
+                thread_id UUID PRIMARY KEY,
+                thread_name VARCHAR(255),
+                is_released BOOLEAN NOT NULL DEFAULT FALSE
+            );
+
+            CREATE TABLE IF NOT EXISTS "LG4JCheckpoint" (
+                checkpoint_id UUID PRIMARY KEY,
+                parent_checkpoint_id UUID,
+                thread_id UUID NOT NULL,
+                node_id VARCHAR(255),
+                next_node_id VARCHAR(255),
+                state_data JSONB NOT NULL,
+                state_content_type VARCHAR(100) NOT NULL,
+                saved_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+                CONSTRAINT fk_lg4jcheckpoint_thread FOREIGN KEY (thread_id)
+                    REFERENCES "LG4JThread"(thread_id) ON DELETE CASCADE
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_lg4jcheckpoint_thread_id ON "LG4JCheckpoint" (thread_id);
+            CREATE INDEX IF NOT EXISTS idx_lg4jcheckpoint_thread_id_saved_at_desc
+                ON "LG4JCheckpoint" (thread_id, saved_at DESC);
+
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_lg4jthread_thread_name_unreleased
+                ON "LG4JThread"(thread_name) WHERE is_released = FALSE;
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS "LG4JCheckpoint" CASCADE;
+            DROP TABLE IF EXISTS "LG4JThread" CASCADE;
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

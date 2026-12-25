@@ -1,0 +1,13 @@
+# ===== Billing / payment provider =====
+# The provider-agnostic seam is PaymentVerificationService (designgen-infrastructure). With no
+# provider bean present, MockPaymentVerificationService is used: it reports every invoice as paid,
+# so the whole confirm flow can be smoke-tested locally without external credentials. It refuses to
+# start under a prod profile.
+#
+# To enable a real store integration, add a PaymentVerificationService @Bean (server-to-server
+# purchase verification) and set BILLING_ENABLED=true. The webhook below is authenticated only by
+# the shared secret in the URL path (billing.callback-secret); the request body is never trusted -
+# the processor re-verifies the invoice against the provider's own API.
+billing:
+  enabled: ${BILLING_ENABLED:false}
+  callback-secret: ${BILLING_CALLBACK_SECRET:}

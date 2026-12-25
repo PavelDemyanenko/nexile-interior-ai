@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 1. New columns on design_preset (schema - kept) -->
+    <changeSet id="v013-preset-image-philosophy" author="designgen">
+        <sql>
+            ALTER TABLE designgen.design_preset
+            ADD COLUMN IF NOT EXISTS image_url VARCHAR(500);
+            ALTER TABLE designgen.design_preset
+            ADD COLUMN IF NOT EXISTS philosophy TEXT;
+        </sql>
+        <rollback>
+            ALTER TABLE designgen.design_preset DROP COLUMN IF EXISTS image_url;
+            ALTER TABLE designgen.design_preset DROP COLUMN IF EXISTS philosophy;
+        </rollback>
+    </changeSet>
+
+    <!-- 2. Key elements table (schema - kept) -->
+    <changeSet id="v013-preset-key-elements" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.preset_key_elements (
+                preset_id BIGINT NOT NULL,
+                element VARCHAR(100) NOT NULL,
+                CONSTRAINT fk_preset_key_elements_preset
+                    FOREIGN KEY (preset_id) REFERENCES designgen.design_preset(id) ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS idx_preset_key_elements_preset_id
+                ON designgen.preset_key_elements(preset_id);
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.preset_key_elements CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- 3. Gallery images table (schema - kept) -->
+    <changeSet id="v013-preset-gallery-images" author="designgen">
+        <sql>
+            CREATE TABLE IF NOT EXISTS designgen.preset_gallery_images (
+                preset_id BIGINT NOT NULL,
+                image_url VARCHAR(500) NOT NULL,
+                position INT DEFAULT 0,
+                CONSTRAINT fk_preset_gallery_images_preset
+                    FOREIGN KEY (preset_id) REFERENCES designgen.design_preset(id) ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS idx_preset_gallery_images_preset_id
+                ON designgen.preset_gallery_images(preset_id);
+        </sql>
+        <rollback>
+            DROP TABLE IF EXISTS designgen.preset_gallery_images CASCADE;
+        </rollback>
+    </changeSet>
+
+    <!-- 4 & 5 were data seeds (color-palette reformat + per-preset image_url/philosophy/key-elements/
+         gallery for the live catalog). Removed for the open-source release; synthetic demo presets
+         live in catalog/ and are loaded by scripts/seed-demo-data.sh. Ids kept for migration parity. -->
+    <changeSet id="v013-fix-color-palette" author="designgen">
+        <sql>SELECT 1;</sql>
+    </changeSet>
+
+    <changeSet id="v013-seed-preset-details" author="designgen">
+        <sql>SELECT 1;</sql>
+    </changeSet>
+
+</databaseChangeLog>

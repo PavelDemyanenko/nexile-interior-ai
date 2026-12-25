@@ -1,0 +1,27 @@
+# Interior AI
+
+Copyright (C) 2026 Pavel Demyanenko
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. See [LICENSE](LICENSE).
+
+## Third-party components
+
+This project builds on the following open-source software (licenses in their respective repos):
+
+- **Spring Boot** and **Spring AI** — Apache License 2.0
+- **LangGraph4j** — MIT License
+- **PostgreSQL** and **pgvector** — PostgreSQL License
+- **Redis** — BSD-style (RSALv2/SSPL for newer versions; the demo uses `redis:7-alpine`)
+- **MinIO** — AGPL-3.0
+- **Caddy** — Apache License 2.0
+- **Kotlin**, **Kotlin Multiplatform** and **Compose Multiplatform** — Apache License 2.0
+- **Ktor** — Apache License 2.0
+- **Koin** — Apache License 2.0
+- **SQLDelight** — Apache License 2.0
+- **WireMock** (load-test tooling) — Apache License 2.0
+- **Lombok** — MIT License
+
+Demo catalog data and placeholder images shipped in `catalog/` are synthetic and released with the
+project under AGPL-3.0.

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        One free (0 CR) design generation per account, fulfilled manually by a human
+        operator instead of the AI pipeline (see TaskStatus.AWAITING_OPERATOR). NULL
+        means the right hasn't been claimed yet; a timestamp means it has (and doubles
+        as an audit trail of when). No design_task column is needed for this feature -
+        TaskStatus.AWAITING_OPERATOR alone identifies manually-fulfilled tasks.
+    -->
+    <changeSet id="v022-manual-free-generation" author="designgen">
+        <sql>
+            ALTER TABLE designgen.app_user
+            ADD COLUMN IF NOT EXISTS free_manual_generation_claimed_at TIMESTAMP;
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE designgen.app_user DROP COLUMN IF EXISTS free_manual_generation_claimed_at;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

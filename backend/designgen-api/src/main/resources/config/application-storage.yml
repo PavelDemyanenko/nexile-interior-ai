@@ -1,0 +1,9 @@
+# ===== Storage Configuration =====
+storage:
+  provider: ${STORAGE_PROVIDER:s3}
+  auth-mode: ${STORAGE_AUTH_MODE:static-key}
+  endpoint: ${STORAGE_ENDPOINT:http://localhost:9000}
+  access-key: ${STORAGE_ACCESS_KEY:minioadmin}
+  secret-key: ${STORAGE_SECRET_KEY:minioadmin}
+  bucket: ${STORAGE_BUCKET:designs}
+  region: ${STORAGE_REGION:ru-central1}

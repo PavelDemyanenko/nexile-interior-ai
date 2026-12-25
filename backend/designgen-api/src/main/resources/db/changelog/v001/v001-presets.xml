@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Open-source release: the production catalog (17 styles with hand-tuned prompts) is NOT
+        shipped. These three synthetic demo presets are enough to exercise the whole pipeline
+        (room analysis -> slot planning -> product matching -> generation -> verification) in mock
+        or real LLM mode. The changeset id is kept for migration parity with already-deployed
+        databases (a one-time spring.liquibase.clear-checksums=true is needed on the first deploy
+        of this build, since the content changed).
+    -->
+    <changeSet id="v001-presets" author="designgen">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM designgen.design_preset WHERE slug = 'scandinavian-demo'
+            </sqlCheck>
+        </preConditions>
+
+        <insert schemaName="designgen" tableName="design_preset">
+            <column name="name" value="Скандинавский (демо)"/>
+            <column name="slug" value="scandinavian-demo"/>
+            <column name="description" value="Демо-пресет: светлые тона, натуральное дерево, функциональность"/>
+            <column name="prompt" value="scandinavian style, light wood flooring, off-white walls, soft neutral textiles, functional furniture, clean lines, ample natural light, a few indoor plants, cozy and uncluttered"/>
+            <column name="negative_prompt" value="clutter, dark colors, ornate details, heavy furniture, neon"/>
+            <column name="style" value="Скандинавский"/>
+            <column name="mood" value="Спокойный, уютный"/>
+            <column name="room_type" value="Гостиная"/>
+            <column name="usage_count" value="0"/>
+            <column name="active" value="true"/>
+            <column name="priority" value="1"/>
+        </insert>
+        <insert schemaName="designgen" tableName="preset_color_palette">
+            <column name="preset_id" valueComputed="(SELECT id FROM designgen.design_preset WHERE slug='scandinavian-demo')"/>
+            <column name="color" value="#FFFFFF — Белый"/>
+        </insert>
+        <insert schemaName="designgen" tableName="preset_color_palette">
+            <column name="preset_id" valueComputed="(SELECT id FROM designgen.design_preset WHERE slug='scandinavian-demo')"/>
+            <column name="color" value="#E8E3D8 — Бежевый"/>
+        </insert>
+
+        <insert schemaName="designgen" tableName="design_preset">
+            <column name="name" value="Современный минимализм (демо)"/>
+            <column name="slug" value="modern-minimal-demo"/>
+            <column name="description" value="Демо-пресет: лаконичные формы, монохромная палитра, скрытое хранение"/>
+            <column name="prompt" value="modern minimalism, monochrome palette, clean geometric forms, hidden storage, matte surfaces, large windows, sparse decor, polished concrete or light oak floor"/>
+            <column name="negative_prompt" value="clutter, ornate details, busy patterns, heavy curtains, kitsch"/>
+            <column name="style" value="Современный"/>
+            <column name="mood" value="Строгий, воздушный"/>
+            <column name="room_type" value="Гостиная"/>
+            <column name="usage_count" value="0"/>
+            <column name="active" value="true"/>
+            <column name="priority" value="2"/>
+        </insert>
+        <insert schemaName="designgen" tableName="preset_color_palette">
+            <column name="preset_id" valueComputed="(SELECT id FROM designgen.design_preset WHERE slug='modern-minimal-demo')"/>
+            <column name="color" value="#1B1B1B — Графит"/>
+        </insert>
+        <insert schemaName="designgen" tableName="preset_color_palette">
+            <column name="preset_id" valueComputed="(SELECT id FROM designgen.design_preset WHERE slug='modern-minimal-demo')"/>
+            <column name="color" value="#F5F5F5 — Светло-серый"/>
+        </insert>
+
+        <insert schemaName="designgen" tableName="design_preset">
+            <column name="name" value="Джапанди (демо)"/>
+            <column name="slug" value="japandi-demo"/>
+            <column name="description" value="Демо-пресет: японский минимализм и скандинавская теплота, низкая мебель, природные материалы"/>
+            <column name="prompt" value="japandi style, low-profile furniture, natural wood and stone, warm neutral palette, paper lanterns, wabi-sabi textures, balanced negative space, soft daylight"/>
+            <column name="negative_prompt" value="clutter, bright neon, glossy plastics, ornate carving, visual noise"/>
+            <column name="style" value="Джапанди"/>
+            <column name="mood" value="Умиротворённый, тёплый"/>
+            <column name="room_type" value="Гостиная"/>
+            <column name="usage_count" value="0"/>
+            <column name="active" value="true"/>
+            <column name="priority" value="3"/>
+        </insert>
+        <insert schemaName="designgen" tableName="preset_color_palette">
+            <column name="preset_id" valueComputed="(SELECT id FROM designgen.design_preset WHERE slug='japandi-demo')"/>
+            <column name="color" value="#8B7355 — Тёплое дерево"/>
+        </insert>
+        <insert schemaName="designgen" tableName="preset_color_palette">
+            <column name="preset_id" valueComputed="(SELECT id FROM designgen.design_preset WHERE slug='japandi-demo')"/>
+            <column name="color" value="#F4ECD8 — Кремовый"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

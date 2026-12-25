@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        START used to be the implicit default plan every user got for free (80 CR/month with no
+        payment). It is now a paid subscription (product plan_start), and users with no
+        paid subscription sit on the new FREE plan (0 credits/month). START was never actually
+        sold, so every existing START row is a free default and moves to FREE. Wallet balances
+        are intentionally left untouched.
+    -->
+    <changeSet id="v032-start-plan-becomes-free" author="designgen">
+        <sql>
+            UPDATE designgen.subscription
+               SET plan = 'FREE', credits_per_month = 0, credits_used_this_month = 0
+             WHERE plan = 'START';
+        </sql>
+        <rollback>
+            UPDATE designgen.subscription
+               SET plan = 'START', credits_per_month = 80
+             WHERE plan = 'FREE';
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
