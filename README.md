@@ -1,4 +1,4 @@
-**[🇷 Русский](#ru)** · **[🇬🇧 English](#en)**
+**[Русский](#ru)** · **[English](#en)**
 
 <a id="ru"></a>
 
@@ -110,7 +110,7 @@ Android-клиент собирается из того же репозитор�
 
 <a id="en"></a>
 
-**[🇷 Русский](#ru)** · **🇬 English**
+**[Русский](#ru)** · **English**
 
 # Interior AI — an AI interior designer built on a ReAct agent
 
